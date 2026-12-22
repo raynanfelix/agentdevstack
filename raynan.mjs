@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+import { doctor, install, read } from "./lib/setup.mjs";
+import { register } from "./lib/register.mjs";
+import { homedir } from "node:os";
+import { queue } from "./lib/queue.mjs";
+import { verifyScripts } from "./lib/run.mjs";
+import { gate } from "./lib/gate.mjs";
+
+async function main([cmd, ...args]) {
+  const root = process.cwd();
+  if (
+    cmd === "register" &&
+    args.length <= 2 &&
+    (!args[1] || args[1] === "--apply")
+  )
+    return register(homedir(), args[0], args[1] === "--apply");
+  if (cmd === "run") return verifyScripts(root, args);
+  if (cmd === "gate") return gate(root, args);
+  if (cmd === "queue") return queue(root, args);
+  if (cmd === "doctor") {
+    const result = doctor(root);
+    if (!args.includes("--skills")) delete result.skillNames;
+    return result;
+  }
+  if (!["setup", "update", "remove"].includes(cmd))
+    throw Error(
+      "doctor [--skills] | setup MODE [key=value ...] | update | remove [--apply] | queue | gate",
+    );
+  const apply = args.at(-1) === "--apply";
+  if (apply) args.pop();
+  if (cmd === "remove" && args.length) throw Error("remove [--apply]");
+  const old =
+    cmd === "remove"
+      ? null
+      : JSON.parse(read(root, ".raynan/profile.json") ?? "null");
+  const mode =
+    cmd === "setup" ? args.shift() : cmd === "remove" ? "remove" : old?.mode;
+  if (!mode || (mode === "remove" && cmd !== "remove"))
+    throw Error("Use setup essential|professional|complete|custom");
+  const options = { ...old };
+  if (old?.mode !== "custom") delete options.modules;
+  for (const pair of args) {
+    const [key, value, extra] = pair.split("=");
+    if (
+      extra !== undefined ||
+      !value ||
+      ![
+        "modules",
+        "budget",
+        "autonomy",
+        "language",
+        "communication",
+        "agents",
+        "browser",
+        "product",
+        "experience",
+      ].includes(key)
+    )
+      throw Error("Opção inválida: " + key);
+    options[key] = key === "modules" ? value.split(",") : value;
+  }
+  return install(root, mode, apply, options);
+}
+try {
+  console.log(JSON.stringify(await main(process.argv.slice(2)), null, 2));
+} catch (err) {
+  console.error(err.message);
+  process.exitCode = 1;
+}
