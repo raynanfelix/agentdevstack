@@ -3,9 +3,8 @@
 Na raiz do projeto, use Node 22 ou superior para examinar a proposta.
 
 ~~~powershell
-$r = "$HOME/.agentdevstack-cli/agentdevstack.mjs"
-node $r bootstrap
-node $r bootstrap --apply
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" bootstrap
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" bootstrap --apply
 ~~~
 
 A primeira chamada exibe os arquivos propostos em `changes`. A segunda cria o controle se não houver conflito. Nenhuma chamada instala dependências, acessa a rede, modifica manifestos ou roda scripts. Confira o conteúdo criado antes de executar o comando indicado em `command`.

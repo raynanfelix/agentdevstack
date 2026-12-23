@@ -2,7 +2,7 @@
 
 Execute na raiz de um projeto Git confiável com Node 22+. Substitua agentdevstack.mjs pelo caminho do CLI. Ignore /.agentdevstack/state/ e mantenha ali os relatórios JSON em UTF-8 sem BOM, até 1 MiB. Use nomes distintos e guarde os originais para auditoria.
 
-1. Execute `node agentdevstack.mjs gate snapshot`. Copie revision e fingerprint para o relatório do trabalho que será executado nessa versão. Repita após qualquer mudança.
+1. Execute `node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate snapshot`. Copie revision e fingerprint para o relatório do trabalho que será executado nessa versão. Repita após qualquer mudança.
 2. Execute as verificações aplicáveis ao projeto. Registre em details os comandos, resultados, contagens e referências aos logs sem segredos. Use pass apenas após sucesso. O revisor deve inspecionar o diff completo em contexto independente e produzir seu próprio relatório.
 3. Cada arquivo tem esta estrutura. Substitua os valores de exemplo. args contém os argumentos entre a ação e o caminho do arquivo, na mesma ordem e grafia.
 
@@ -11,20 +11,20 @@ Execute na raiz de um projeto Git confiável com Node 22+. Substitua agentdevsta
 ```
 
 ```sh
-node agentdevstack.mjs gate verify ana .agentdevstack/state/testes.json
-node agentdevstack.mjs gate review bia .agentdevstack/state/revisao.json
-node agentdevstack.mjs gate check
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate verify ana .agentdevstack/state/testes.json
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate review bia .agentdevstack/state/revisao.json
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate check
 ```
 
 Para review use args ["bia"]. O check exige saída de sucesso e ok verdadeiro. Se houver achado alto ou crítico, registre imediatamente com action finding, result fail e args ["F1","high"] ou ["F1","critical"]. Isso invalida as aprovações. Após corrigir, obtenha novo snapshot, repita os testes e peça ao revisor que confirme a correção com action resolve, args ["F1","bia"] e result pass. Repita para cada pendência antes da revisão final.
 
 ```sh
-node agentdevstack.mjs gate finding F1 high .agentdevstack/state/F1.json
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate finding F1 high .agentdevstack/state/F1.json
 # corrigir, obter snapshot e gerar novos relatórios
-node agentdevstack.mjs gate verify ana .agentdevstack/state/reteste.json
-node agentdevstack.mjs gate resolve F1 bia .agentdevstack/state/F1-revisado.json
-node agentdevstack.mjs gate review bia .agentdevstack/state/final.json
-node agentdevstack.mjs gate check
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate verify ana .agentdevstack/state/reteste.json
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate resolve F1 bia .agentdevstack/state/F1-revisado.json
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate review bia .agentdevstack/state/final.json
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate check
 ```
 
 ## Limites
@@ -41,4 +41,4 @@ Cada registro salva uma cópia em `.agentdevstack/state/<sha256>.json`. O check 
 
 ## Antes da revisão
 
-`node $r gate status` consulta os arquivos arquivados e exibe a impressão atual, verified, author, reviewed, previouslyRejected e open. Não registra uma autorização. Um verified verdadeiro não resolve achados pendentes. Use gate check para decidir se os critérios locais foram atendidos. Nunca use outro identificador para simular um revisor.
+`node "$HOME/.agentdevstack-cli/agentdevstack.mjs" gate status` consulta os arquivos arquivados e exibe a impressão atual, verified, author, reviewed, previouslyRejected e open. Não registra uma autorização. Um verified verdadeiro não resolve achados pendentes. Use gate check para decidir se os critérios locais foram atendidos. Nunca use outro identificador para simular um revisor.

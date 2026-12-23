@@ -2,7 +2,7 @@
 
 **Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-Versão **0.5.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
+Versão **0.5.1** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
 [Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
@@ -10,6 +10,14 @@ Use o **AgentDevStack** sobre um projeto existente ou vazio. Ele prepara instru�
 
 > [!IMPORTANT]
 > **Para editar e testar no OpenCode**, use `/agentdevstack-build`. Abra um contexto separado para `/agentdevstack-review`. **Para implementar com vários agentes**, use `/agentdevstack-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+
+## Instalação rápida pelo GitHub
+
+```sh
+npx --allow-git=root github:raynanfelix/agentdevstack#main
+```
+
+Requer Node.js 22.4+, npm e Git. Sem login no npm. [Atualizar, remover ou instalar via arquivo](#primeiros-passos).
 
 ## Fluxo recomendado no OpenCode
 
@@ -93,15 +101,30 @@ O diagrama descreve responsabilidades do assistente e operações locais. As cai
 
 ### Instalação
 
-**Disponível agora pelo GitHub** · Baixe `agentdevstack.tgz` em **Releases** e abra o terminal na pasta do download. Requer Node.js 22.4+ e npm.
+Use Node.js 22.4+, npm e Git. Execute no PowerShell, bash ou zsh. A instalação vem do GitHub público. Não exige conta npm, clone manual ou GitHub CLI.
 
-| Operação | Comando |
-| --- | --- |
-| Instalar | `npx "file:$PWD/agentdevstack.tgz"` |
-| Atualizar após baixar a versão nova | `npx "file:$PWD/agentdevstack.tgz" update` |
-| Remover integrações | `npx "file:$PWD/agentdevstack.tgz" uninstall` |
+```sh
+npx --allow-git=root github:raynanfelix/agentdevstack#main
+```
 
-O pacote ainda não está publicado no registro npm. Se preferir usar o código-fonte, extraia o ZIP do repositório e rode `node install.cjs` na raiz.
+Abra uma sessão nova no projeto e use `/agentdevstack` no OpenCode ou `$agentdevstack` no Codex. Para conferir os clientes detectados, execute `node "$HOME/.agentdevstack-cli/agentdevstack.mjs" clients`.
+
+**Atualizar as integrações globais**
+
+```sh
+npx --allow-git=root github:raynanfelix/agentdevstack#main update
+```
+
+**Remover as integrações globais sem acessar a rede**
+
+```sh
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" register remove --apply
+```
+
+O npm 12 restringe pacotes Git por padrão. `--allow-git=root` vale só para o pacote solicitado naquela execução. O comando acompanha a branch principal. Para fixar uma versão, substitua `#main` pela tag da release.
+
+**Se aparecer E404** · O nome curto `agentdevstack@latest` depende da publicação no registro npm. Este projeto é distribuído diretamente pelo GitHub. Use o comando acima. Quem instala não precisa fazer login. Se sua política bloquear Git, baixe `agentdevstack.tgz` em Releases e execute `npx "file:$PWD/agentdevstack.tgz"` na pasta do download. Acrescente `update` ou `uninstall` para as demais operações.
+
 O instalador mantém a CLI em `~/.agentdevstack-cli`. A remoção preserva essa cópia e os projetos. A atualização global e a atualização de um projeto são operações independentes. Evite misturar versões de outros instaladores no mesmo projeto.
 
 A detecção usa configurações locais e executáveis no PATH. O registro em ~/.agents/skills atende clientes compatíveis como Codex. Os atalhos de Claude Code e OpenCode ficam preparados mesmo antes da instalação desses clientes. Cursor, Gemini CLI e Copilot detectados recebem a skill em suas pastas padrão de usuário. Diretórios personalizados e clientes sem suporte a skills podem exigir configuração manual. Abra uma sessão nova no projeto e verifique se a skill foi carregada.
@@ -115,7 +138,7 @@ A detecção usa configurações locais e executáveis no PATH. O registro em ~/
 
 ### Configure o projeto alvo
 
-Entre na raiz do projeto. Os exemplos seguintes usam PowerShell. No bash, use aspas ao redor de `"$r"`.
+Entre na raiz do projeto. Os exemplos seguintes usam PowerShell. No bash, defina `r="$HOME/.agentdevstack-cli/agentdevstack.mjs"` e use `node "$r"`.
 
 ```powershell
 $r = "$HOME/.agentdevstack-cli/agentdevstack.mjs"
@@ -127,7 +150,7 @@ node $r setup complete language=pt-BR budget=quality --apply
 node $r update
 ```
 
-A prévia lista arquivos. A última chamada deve devolver `[]` quando o projeto estiver atualizado. Você encontrará um **bloco delimitado** em AGENTS.md e CLAUDE.md, uma regra de proteção no .gitignore e o perfil, dois roteiros e um manifesto em .agentdevstack. Confira `git check-ignore .agentdevstack/state/example` antes de guardar qualquer evidência.
+Para atualizar um projeto já configurado, confira `node $r update` e aplique com `node $r update --apply` na raiz dele. A prévia lista arquivos. A última chamada deve devolver `[]` quando o projeto estiver atualizado. Você encontrará um **bloco delimitado** em AGENTS.md e CLAUDE.md, uma regra de proteção no .gitignore e o perfil, dois roteiros e um manifesto em .agentdevstack. Confira `git check-ignore .agentdevstack/state/example` antes de guardar qualquer evidência.
 
 | Perfil | Quando usar | O que acrescenta |
 |---|---|---|
