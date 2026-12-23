@@ -1,40 +1,225 @@
-# Raynan Engineering 0.1.0
+# Raynan Engineering
 
-Ferramenta local de preparação de projetos e coordenação de agentes. Requer Node 22+ e Git. Sem instalação de dependências para o núcleo. A [matriz de escopo](docs/spec.md) mostra a diferença entre comandos, orientações para o agente e recursos externos. Leia também a [pesquisa](docs/research.md).
+**Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-## Primeira utilização
+Versão **0.2.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
-Em um chat novo no OpenCode ou Claude Code, use /setup-raynan. No Codex use $setup-raynan ou peça para configurar o projeto com Raynan Engineering. Se o cliente não descobrir a skill, abra skill/SKILL.md do pacote como instrução. Informe se prefere alterar o perfil ou manter as escolhas. Não envie segredos.
+[Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
-Na raiz do projeto alvo, em PowerShell, use a CLI local. A prévia lista os caminhos. Confira antes de aplicar.
+Use o **Raynan** sobre um projeto existente ou vazio. Ele prepara instruções persistentes para o assistente, identifica ferramentas locais, reserva trabalho sem sobrepor caminhos, executa verificações e mantém um registro local de evidências. O coordenador continua responsável por interpretar o produto, despachar os agentes do aplicativo e revisar o resultado.
 
-~~~powershell
+> [!IMPORTANT]
+> **Para implementar com vários agentes**, use `/raynan-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+
+## Mapa da operação
+
+```mermaid
+flowchart TB
+  U["Você descreve o resultado desejado"] --> S["/setup-raynan · diagnóstico e perfil"]
+  S --> I["Inventário de código, comandos, skills, CLI e MCP"]
+  I --> P["Descoberta de produto · usuários, jornadas e riscos"]
+  P --> D{"Há decisões em aberto?"}
+  D -->|Sim| Q["Entrevista agrupada e recomendação"]
+  Q --> A["Especificação aprovada"]
+  D -->|Não| A
+  A --> T["Fila · objetivo, dono, caminhos, skills, risco e aceite"]
+  T --> W{"Dependências atendidas e vagas livres?"}
+  W -->|Não| H["Aguardar evidência ou resolver bloqueio"]
+  H --> W
+  W -->|Sim| R["Reservar onda com identificador por tarefa"]
+  subgraph host["Implementação no aplicativo"]
+    N["dispatch native"] --> F["Agente de interface"]
+    N --> B["Agente de domínio"]
+    N --> X["Agente de testes"]
+  end
+  subgraph cli["Pareceres pelo OpenCode"]
+    O["dispatch opencode ou watch"] --> M["Modelo gratuito disponível"]
+    M --> E{"Resposta completa?"}
+    E -->|Sim| TXT["Artefato de texto local"]
+    E -->|Erro ou cota| STOP["Bloquear missão e preservar contexto"]
+  end
+  R --> N
+  R -->|Envio autorizado| O
+  F --> V["Coordenador compara diff e critérios"]
+  B --> V
+  X --> V
+  TXT --> V
+  STOP --> H
+  V --> C{"Aceite confirmado?"}
+  C -->|Não| H
+  C -->|Sim| DONE["queue done · liberar dependentes"]
+  DONE -->|Há pendências| W
+  DONE -->|Integração| TEST["Testes, build e navegador conforme risco"]
+  TEST --> REV["Revisão independente na mesma versão"]
+  REV --> G{"gate check"}
+  G -->|Falha ou evidência antiga| FIX["Correção e regressão"]
+  FIX --> TEST
+  G -->|Passou| REPORT["Resumo para o usuário e provas técnicas"]
+  REPORT -->|PR autorizado| PR["Conferir SHA, revisões e checks no GitHub"]
+```
+
+O diagrama descreve responsabilidades do assistente e operações locais. As caixas de produto e julgamento dependem do modelo. A CLI controla reservas, executa comandos e verifica o estado registrado. Publicação, merge e produção têm autorização própria.
+
+## Primeiros passos
+
+Clone o repositório privado com uma conta autorizada. Execute os comandos no terminal do usuário que usa os assistentes. Nenhuma chave deve ser adicionada ao código.
+
+### Windows · PowerShell
+
+```powershell
+gh repo clone raynanfelix/raynan-engineering "$HOME/raynan-engineering"
 $r = "$HOME/raynan-engineering/raynan.mjs"
+node $r register install
+node $r register install --apply
+```
+
+### Linux ou macOS
+
+```bash
+gh repo clone raynanfelix/raynan-engineering "$HOME/raynan-engineering"
+r="$HOME/raynan-engineering/raynan.mjs"
+node "$r" register install --apply
+```
+
+Se já instalou, não clone novamente. Defina a variável e use a cópia existente. O registro grava atalhos em `~/.agents/skills`, `~/.claude/skills` e `~/.config/opencode/commands`. Eles apontam para o caminho do pacote. Abra uma sessão nova no **projeto alvo**.
+
+| Aplicativo | Entrada |
+|---|---|
+| OpenCode | `/setup-raynan` para configurar e `/raynan-team` para distribuir a fila |
+| Claude Code | `/setup-raynan` se a skill foi carregada pelo cliente |
+| Codex | `$setup-raynan` ou solicitação natural pelo nome |
+| Capy, Cursor e outros | Verifique se o cliente lê AGENTS.md ou indique [a skill](skill/SKILL.md) e [o fluxo](skill/references/workflow.md) |
+
+### Configure o projeto alvo
+
+Entre na raiz do projeto. Os exemplos seguintes usam PowerShell. No bash, use aspas ao redor de `"$r"`.
+
+```powershell
 node $r doctor --skills
+node $r inspect tools
+node $r inspect health
 node $r setup complete language=pt-BR budget=quality
 node $r setup complete language=pt-BR budget=quality --apply
 node $r update
-~~~
+```
 
-O último comando deve devolver uma lista vazia. doctor lê nomes e indicadores locais, sem executar scripts. missing aponta scripts npm convencionais ausentes. ciHints indica ferramentas sem menção direta em workflows, sujeita a conferência de scripts indiretos. Verifique a disponibilidade real de plugins e MCPs no aplicativo.
+A prévia lista arquivos. A última chamada deve devolver `[]` quando o projeto estiver atualizado. Você encontrará um **bloco delimitado** em AGENTS.md e CLAUDE.md, uma regra de proteção no .gitignore e o perfil, dois roteiros e um manifesto em .raynan. Confira `git check-ignore .raynan/state/example` antes de guardar qualquer evidência.
 
-Os modos essential, professional, complete e custom controlam a orientação dada aos agentes. Para mudar, repita setup com outro modo. Exemplo para uma equipe pequena com navegador somente sob pedido:
+| Perfil | Quando usar | O que acrescenta |
+|---|---|---|
+| essential | Tarefa curta ou orçamento apertado | Núcleo, critérios de qualidade e segurança |
+| professional | Produto com equipe | Produto, revisão, navegador e agentes |
+| complete | Projetos extensos | Design, escala, continuidade e manutenção |
+| custom | Equipe com preferências próprias | Escolha explícita de módulos adicionais |
 
-~~~powershell
-node $r setup custom modules=agents,review,browser browser=request agents=limited budget=economic --apply
-~~~
+```powershell
+node $r setup custom modules=agents,review,browser agents=limited browser=request budget=economic --apply
+```
 
-O perfil pessoal em ~/.config/raynan/profile.json serve de referência para a entrevista. A CLI não mescla preferências pessoais silenciosamente. Para atualizar após revisar uma nova versão do pacote, use update e depois update --apply. Para desfazer a integração, use remove e depois remove --apply. A remoção conserva o estado local e a proteção no .gitignore quando houver estado. Se o manifesto apontar conflito, faça cópia das alterações humanas e reconcilie antes de atualizar. Verifique git check-ignore .raynan/state/example antes de guardar provas. Não versione estado, credenciais ou dados de clientes.
+A [skill](skill/SKILL.md) conduz a entrevista, usa preferências pessoais em `~/.config/raynan/profile.json` quando disponíveis e respeita escolhas explícitas. A CLI usa as opções fornecidas e o perfil do projeto. Para alterar, repita setup. Não use um perfil menor para dispensar um bloqueio crítico.
 
-## Executar e revisar
+## Uma entrega com três missões
 
-- [Fila e retomada](docs/queue.md). O coordenador do chat despacha os agentes usando as reservas. Para consultar, execute node $r queue list.
-- [Evidências e bloqueios](docs/gate.md). Em projeto npm confiável, após revisar scripts e hooks, node $r run dev lint test executa os dois scripts e registra verificação se ambos passarem na mesma árvore. Use a lista completa de scripts necessários no mesmo comando. Cada nova execução invalida a anterior. O comando herda as permissões do processo e exige npm ao lado do Node no Windows. Para outras stacks use as evidências documentadas. Não há aprovação automática nem integração obrigatória ao merge remoto.
-- Para verificar o próprio pacote, execute npm run check dentro de raynan-engineering. Os testes usam diretórios temporários.
-- Para registrar a instalação na máquina, node $r register install --apply. Para desfazer, node $r register remove --apply antes de mover a pasta. Caminhos globais personalizados exigem adaptação manual. Sem --apply ambos são prévias.
+Você quer uma página de pedidos que mostre o total e tenha um guia. Duas pessoas podem trabalhar em paralelo e uma terceira valida a integração. Use um projeto de teste e adapte os critérios ao seu caso.
 
-## Ambientes
+```powershell
+node $r queue add total "Somar pedidos em centavos" src/total,tests/total test-driven-development medium "Soma exata e lista vazia dão o total esperado"
+node $r queue add guia "Explicar o total na ajuda" docs/total writing-plans low "Incluir exemplo com dois pedidos"
+node $r queue add integrar "Conferir interface e contrato" tests/journey code-review medium "Exemplo do guia coincide com a tela" total,guia
+node $r queue list
+```
 
-O comando do OpenCode fica em ~/.config/opencode/commands/setup-raynan.md e a skill do Claude em ~/.claude/skills/setup-raynan. O Codex pode descobrir ~/.agents/skills/setup-raynan. A CLI implanta AGENTS.md e CLAUDE.md no projeto. Cursor, Capy e outros clientes podem usar AGENTS.md ou carregar explicitamente o fluxo. Teste cada cliente em uma sessão nova antes de contar com a aplicação das regras. Registros globais apontam para o pacote original. A CLI isolada não abre navegador, não agenda processos nem acessa serviços de IA.
+No OpenCode, peça `/raynan-team 2`. Se o cliente não suporta esse comando, um coordenador com duas vagas pode executar `node $r dispatch native 2` e enviar cada objeto retornado a um agente separado. **Escolha uma das duas formas**, pois o comando já reserva os itens. Substitua nomes de skills indisponíveis antes de cadastrar.
 
-O modo completo não implica certificação de segurança. O estado é local, identidades são declaradas, o operador pode editar arquivos e controles de PR continuam a depender de CI e configuração remota. Não há servidor, telemetria, push ou deploy automáticos.
+```mermaid
+sequenceDiagram
+  participant C as Coordenador
+  participant Q as Fila local
+  participant A as Agente de cálculo
+  participant B as Agente de documentação
+  participant R as Revisor
+  C->>Q: Reservar duas vagas
+  Q-->>C: total e guia
+  par Escopos distintos
+    C->>A: Regra, caminhos, testes e aceite
+    A-->>C: Alterações e testes
+  and
+    C->>B: Exemplo e critérios
+    B-->>C: Guia revisável
+  end
+  C->>C: Conferir os dois resultados
+  C->>Q: Registrar evidências de total e guia
+  Q-->>C: integrar disponível
+  C->>R: Especificação, diff e revisão exata
+  R-->>C: Aprovação ou problemas com evidência
+```
+
+Se o agente parar, consulte a fila, o diff e os processos ativos. Registre `queue checkpoint ID "próxima ação"` ou `queue block ID "motivo"`. Retome com `queue resume ID`. Apenas depois de conferir o resultado use `queue done ID "evidência real"`. O coordenador decide quando executar outra onda. [Guia da fila](docs/queue.md).
+
+### Consultas e trabalho prolongado
+
+```powershell
+opencode models
+node $r queue list
+# Escolha um dos comandos abaixo somente após revisar as missões
+node $r dispatch opencode 2 --send
+node $r watch 2 120 --send
+```
+
+`--send` autoriza envio ao provedor. Nunca coloque dados sensíveis nas missões. watch acompanha a fila por até 120 minutos neste exemplo. A CLI seleciona candidatos gratuitos do OpenCode sem fixar um fornecedor de modelo. O perfil de custo é uma heurística pelos nomes, não mede preços ou tokens. Uma resposta fica em revisão até o coordenador confirmar o resultado. O limite de cota interrompe o trabalho afetado. [Detalhes de isolamento, privacidade e retomada](docs/dispatch.md).
+
+## Referência rápida
+
+| Objetivo | Comando após `node $r` | Efeito |
+|---|---|---|
+| Descobrir recursos | `inspect tools` | Lê presença de CLIs e metadados locais de modelos e MCP |
+| Encontrar lacunas | `inspect health` | Sugere controles ausentes de JS, Python e CI |
+| Iniciar verificações | `bootstrap` | Prévia de controle básico JS ou Python. Adicione `--apply` para gravar |
+| Exercitar scripts | `run dev lint test` | Executa scripts npm confiáveis e registra resultado vinculado à árvore |
+| Ver a página | `browser http://127.0.0.1:3000/ "Meus pedidos"` | Abre Chrome ou Edge sem janela e procura texto renderizado |
+| Verificar versão | `gate snapshot` | SHA e impressão digital incluindo mudanças locais |
+| Avaliar entrega | `gate check` | Exige verificação e revisão atuais sem pendências altas ou críticas |
+| Conferir PR | `inspect pr 12` | Lê GitHub, confere SHA e aponta bloqueios |
+| Acompanhar PR | `monitor pr 3 300 12` | Até três consultas com intervalo de cinco minutos |
+| Manutenção | `monitor health 3 300` | Salva diagnósticos locais periódicos |
+| Atualizar | `update --apply` | Reaplica os roteiros da versão local preservando personalizações |
+| Desinstalar do projeto | `remove --apply` | Remove partes gerenciadas, preserva estado |
+| Remover atalhos | `register remove --apply` | Execute antes de mover o pacote |
+
+## O que bloqueia uma entrega
+
+```mermaid
+stateDiagram-v2
+  [*] --> SemProva
+  SemProva --> Verificada: testes na revisão atual
+  Verificada --> Revisada: outro revisor
+  Revisada --> Elegivel: gate check
+  Elegivel --> SemProva: índice ou código mudou
+  Verificada --> Bloqueada: achado alto ou crítico
+  Revisada --> Bloqueada: achado alto ou crítico
+  Bloqueada --> Reavaliar: corrigir e testar
+  Reavaliar --> Verificada: confirmar resolução
+  Reavaliar --> Bloqueada: árvore reprovada voltou
+```
+
+O [protocolo de evidências](docs/gate.md) registra achados, verifica arquivos arquivados e invalida resultados antigos. IDs distintos não provam identidades distintas. O diário é local, sob controle do operador. Proteção de branch, CI obrigatório e aprovação independente no servidor devem ser configurados separadamente. Não há pentest automático, merge ou deploy.
+
+## Como verificar a instalação
+
+Na pasta do pacote, rode `npm run check`. A suíte exercita pastas temporárias, Git, subprocessos, Python e um navegador real. Requer Chrome, Chromium ou Edge em um caminho suportado, além de Python 3. O teste de provedor usa respostas controladas e não consome créditos.
+
+| Situação | Ação |
+|---|---|
+| Atalho ausente | Reinicie a sessão e confira os caminhos de registro. No Windows use RAYNAN_OPENCODE_BIN para apontar ao executável nativo |
+| Erro 429 | Consulte a fila e aguarde a cota antes de retomar. Não há troca automática para um serviço pago |
+| Tarefa parada em running | Confira o checkpoint e processos anteriores. Uma proposta textual ainda precisa de revisão |
+| Conflito ao atualizar | Compare o bloco gerenciado e as edições humanas. Preserve o texto original antes de reconciliar |
+| Arquivo de evidência ausente | Repita a verificação necessária e investigue a perda do arquivo. Não apague o histórico para liberar a entrega |
+
+## Documentação
+
+- [Distribuição e OpenCode](docs/dispatch.md) · [Fila e retomada](docs/queue.md) · [Monitoramento e GitHub](docs/inspect.md)
+- [Controles iniciais](docs/bootstrap.md) · [Navegador real](docs/browser.md) · [Revisões e evidências](docs/gate.md)
+- [Especificação de produto](docs/spec.md) · [Pesquisa e referências](docs/research.md) · [Piloto inicial](docs/pilot.md)
+
+O núcleo não instala serviços persistentes. O acompanhamento termina se o processo for encerrado. As avaliações de produto e segurança continuam exigindo julgamento e evidência. O fluxo foi desenhado para comunicar o efeito ao usuário e deixar caminhos reproduzíveis para quem mantém o código.

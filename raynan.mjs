@@ -8,6 +8,31 @@ import { gate } from "./lib/gate.mjs";
 
 async function main([cmd, ...args]) {
   const root = process.cwd();
+  if (cmd === "monitor") {
+    const status = await (
+      await import("./lib/monitor.mjs")
+    ).monitor(root, args);
+    if (status.reason !== "complete") process.exitCode = 2;
+    return status;
+  }
+  if (cmd === "watch") {
+    const status = await (await import("./lib/watch.mjs")).watch(root, args);
+    if (status.reason !== "complete") process.exitCode = 2;
+    return status;
+  }
+  if (cmd === "dispatch") {
+    const result = await (
+      await import("./lib/dispatch.mjs")
+    ).dispatch(root, args);
+    if (result.some((x) => x.status === "blocked")) process.exitCode = 2;
+    return result;
+  }
+  if (cmd === "bootstrap")
+    return (await import("./lib/bootstrap.mjs")).bootstrap(root, args);
+  if (cmd === "browser")
+    return (await import("./lib/browser.mjs")).browser(root, args);
+  if (cmd === "inspect")
+    return (await import("./lib/inspect.mjs")).inspect(root, args);
   if (
     cmd === "register" &&
     args.length <= 2 &&
@@ -24,7 +49,7 @@ async function main([cmd, ...args]) {
   }
   if (!["setup", "update", "remove"].includes(cmd))
     throw Error(
-      "doctor [--skills] | setup MODE [key=value ...] | update | remove [--apply] | queue | gate",
+      "doctor [--skills] | setup MODE [key=value ...] | update | remove [--apply] | queue | gate | dispatch | watch | monitor | inspect | browser | run | register | bootstrap",
     );
   const apply = args.at(-1) === "--apply";
   if (apply) args.pop();

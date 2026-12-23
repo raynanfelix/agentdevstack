@@ -1,0 +1,16 @@
+# Diagnóstico e manutenção
+
+Execute na raiz de um projeto confiável. $r representa o caminho do raynan.mjs.
+
+| Comando | Resultado e limite |
+|---|---|
+| node $r doctor --skills | Nomes de skills, scripts, manifestos e sinais de ferramentas sem menção direta no CI |
+| node $r inspect health | Lacunas em scripts JS/TS, sinais de testes e lint Python e workflows GitHub. A leitura textual requer confirmação |
+| node $r inspect tools | Presença de executáveis, catálogo local de modelos e quantidade de MCPs configurados ou desativados. Não inicia servidores. Apenas JSON estrito, sem garantia de conexão, custo ou permissão |
+| node $r inspect pr 12 | Lê origin do GitHub e consulta duas vezes o SHA com gh autenticado. Informa arquivos, revisões, checks e bloqueios. Não publica, não aprova e não faz merge |
+| node $r monitor health 3 300 | Três diagnósticos locais, primeiro imediato, demais após cinco minutos cada |
+| node $r monitor pr 3 300 12 | Verifica o PR 12 até três vezes e para ao detectar impedimento |
+
+monitor requer o módulo maintenance. Aceita de 1 a 2.880 medições com intervalos de 60 a 86.400 segundos. Salva resultados em .raynan/state e depende do processo aberto. Nenhuma tarefa de sistema é criada. Use Ctrl+C para parar. Se o número de um PR estiver errado, interrompa e verifique a origem antes de consultar novamente.
+
+A inspeção reprova ausência de checks, head instável, retorno parcial de arquivos, pedidos de alteração e aprovação sem referência à revisão correta. A saída de inspect pr é informativa, leia blockers mesmo quando o comando sai com código zero. A ausência de blockers não avalia a lógica do código. Revise o diff completo da ponta e as permissões de merge no GitHub. Se a CLI não devolver o SHA da revisão, o resultado continuará pendente. Após qualquer novo envio, repita a avaliação.

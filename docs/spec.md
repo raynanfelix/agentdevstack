@@ -1,5 +1,7 @@
 # Especificação mestra e critérios de aceite
 
+A matriz registra o desenho de 0.1. Para 0.2, veja o [guia atualizado](../README.md), a [orquestração](dispatch.md), o [monitoramento](inspect.md), o [navegador](browser.md) e a [preparação de controles](bootstrap.md).
+
 O pedido é transformar intenção em produto sustentável, com pouca supervisão repetitiva. Este mapa separa controles executáveis (CLI), procedimentos dependentes de um agente (fluxo) e capacidades que requerem integração externa (host). A seleção de um perfil não certifica a entrega.
 
 | Decisão | Como funciona | Como conferir |
