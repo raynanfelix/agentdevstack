@@ -30,8 +30,14 @@ test("portable launchers preserve unowned home files", async (t) => {
   const { register } = await import("../lib/register.mjs");
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "home-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  assert.ok(register(home, "install", true).length >= 6);
+  assert.ok(register(home, "install", true).length >= 7);
   assert.deepEqual(register(home, "install", true), []);
+  const reviewer = fs.readFileSync(
+    path.join(home, ".config/opencode/commands/raynan-pr.md"),
+    "utf8",
+  );
+  assert.match(reviewer, /^subagent: true$/m);
+  assert.match(reviewer, /^agent: plan$/m);
   const command = path.join(home, ".config/opencode/commands/setup-raynan.md");
   fs.writeFileSync(command, "minha regra");
   assert.throws(() => register(home, "remove", true));

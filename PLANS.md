@@ -22,3 +22,6 @@ Aprovação de continuidade do proprietário. O OpenCode já mantém sessões. E
 - [x] Testes de regressão, revisão do diff, atualização privada e documentação de limites.
 
 Versão 0.3 validada localmente com 52 testes e exercício do OpenCode 2.4.3 em projeto descartável. A sessão de Plan foi somente leitura. Não há proteção remota comprovada nem execução remota da suíte nesta atualização.
+
+## 0.3.1 · Revisão de PR pelo agente
+Actions desativado por escolha do dono. Remover workflow de PR do Raynan, manter CI opcional e preservar regras de outros projetos. Ajustar inspect, atalhos e guias. Sem checks externos, exigir revisão independente local e preservar pedidos de alteração e checks falhos. Provar com fixtures, suíte completa e leitura remota.

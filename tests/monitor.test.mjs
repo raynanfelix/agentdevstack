@@ -9,6 +9,11 @@ test("monitor runs bounded checks and stops after review detects blockers", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "monitor-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   install(root, "complete", true);
+  fs.mkdirSync(path.join(root, ".github/workflows"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".github/workflows/sample.yml"),
+    "name: sample",
+  );
   const report = await monitor(root, ["health", "2", "60"], {
     pause: async () => {},
   });

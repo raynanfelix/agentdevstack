@@ -2,7 +2,7 @@
 
 **Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-Versão **0.3.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
+Versão **0.3.1** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
 [Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
@@ -29,12 +29,16 @@ flowchart LR
   D -->|Achado| B
   D -->|Parecer independente| E["Registrar provas e gate check"]
   E --> F["PR autorizado"]
-  F --> G["GitHub Actions · suíte do Raynan"]
+  F --> G["Revisor independente · diff e testes por SHA"]
 ```
 
 O aplicativo controla as permissões e o histórico de sessões. Retome o chat pelo cliente e confira a árvore Git antes de continuar. Não é preciso manter um segundo serviço do Raynan. O [roteiro nativo](docs/native.md) explica a distinção entre execução, parecer e aprovação.
 
 **Verificação local.** No OpenCode 2.4.3 para Windows, o agente Build editou um módulo de exemplo e executou um teste Node. Plan leu a implementação e o teste em uma sessão independente. O exercício usou a CLI com os agentes nativos e dados sintéticos. Os atalhos foram registrados em disco. O exercício não cobre todos os aplicativos, modelos ou interfaces gráficas.
+
+### Após abrir ou atualizar um PR
+
+O coordenador chama um revisor em contexto separado, sem solicitar revisão a outra pessoa no GitHub. Para iniciar manualmente no OpenCode, use `/raynan-pr 12`. O comando pede uma sessão filha de Plan. O revisor verifica a ponta antes e depois de ler o diff, examina as provas dos testes locais e devolve um parecer ao coordenador. Novo push exige nova revisão. [Procedimento e limites](docs/native.md).
 
 ## Mapa da operação
 
@@ -80,7 +84,7 @@ flowchart TB
   G -->|Falha ou evidência antiga| FIX["Correção e regressão"]
   FIX --> TEST
   G -->|Passou| REPORT["Resumo para o usuário e provas técnicas"]
-  REPORT -->|PR autorizado| PR["Conferir SHA, revisões e checks no GitHub"]
+  REPORT -->|PR autorizado| PR["Delegar revisão do PR e conferir o SHA"]
 ```
 
 O diagrama descreve responsabilidades do assistente e operações locais. As caixas de produto e julgamento dependem do modelo. A CLI controla reservas, executa comandos e verifica o estado registrado. Publicação, merge e produção têm autorização própria.
@@ -231,7 +235,7 @@ stateDiagram-v2
 
 O [protocolo de evidências](docs/gate.md) registra achados, verifica arquivos arquivados e invalida resultados antigos. IDs distintos não provam identidades distintas. O diário é local, sob controle do operador. Proteção de branch, CI obrigatório e aprovação independente no servidor devem ser configurados separadamente. Não há pentest automático, merge ou deploy.
 
-O [workflow de PRs](.github/workflows/check.yml) executa a suíte do próprio Raynan em pull requests destinados à main ou por disparo manual. Usa permissões de leitura. Ele não foi instalado nos projetos consumidores. Um check em CI só bloqueia merge quando a proteção correspondente está ativa no servidor.
+GitHub Actions é opcional e está desativado neste repositório. A suíte roda localmente com npm run check. A revisão depende de um coordenador ativo no aplicativo. Não há robô observando o GitHub quando ninguém está executando o fluxo. Outros projetos mantêm seus próprios checks e exigências de aprovação.
 
 ## Como verificar a instalação
 

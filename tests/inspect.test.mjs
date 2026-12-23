@@ -139,3 +139,28 @@ test("ambiguous MCP descriptions do not assert a connection", async () => {
   assert.equal(report.runtime, "unknown");
   assert.equal(report.connected, 0);
 });
+
+test("PR without CI still needs an agent on the exact head", async () => {
+  const data = pr({
+    reviewDecision: "",
+    latestReviews: [],
+    statusCheckRollup: [],
+  });
+  const result = await query(data, data);
+  assert.deepEqual(result.blockers, ["review"]);
+  assert.equal(result.assignment.head, sha);
+  assert.equal(result.assignment.role, "independent-reviewer");
+  assert.equal(result.assignment.number, 12);
+  assert.deepEqual(
+    (await query(pr({ statusCheckRollup: [] }), pr())).blockers,
+    [],
+  );
+});
+test("absence of optional Actions is not a health gap", async (t) => {
+  const { root } = fixture(t);
+  const report = await inspect(root, ["health"]);
+  assert.equal(
+    report.gaps.some((g) => g.startsWith("ci.")),
+    false,
+  );
+});

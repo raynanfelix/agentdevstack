@@ -18,3 +18,5 @@ Use o diretório raiz confirmado do projeto como cwd. O pacote local fica em ~/r
 - Em interface local autorizada use browser com URL e texto de aceite. Leia docs/browser.md para os limites. Para conferir um PR solicitado use inspect pr NUMERO. Para monitoramento consulte docs/inspect.md e respeite os limites escolhidos.
 
 - No OpenCode use /raynan-build para edição e testes no projeto e /raynan-review em contexto separado para parecer. Consulte docs/native.md e gate status. A retomada é do próprio cliente. Não use o executor textual para editar código. Para jornada local consulte browser --steps em docs/browser.md. inspect mcp pode iniciar integrações, use apenas sob pedido.
+
+- GitHub Actions é opcional. Após criar ou atualizar PR autorizado, o coordenador inicia uma revisão independente no aplicativo para o SHA atual. Consulte docs/native.md. O revisor nunca se delega de novo. Sem capacidade nativa ou provas, registre pendência.
