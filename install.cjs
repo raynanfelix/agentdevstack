@@ -51,9 +51,16 @@ async function main(action = "install") {
   const links = registration(home, remove ? "remove" : "install", root);
   const files = remove ? [] : runtime(read);
   commitChanges(home, [...files, ...links]);
-  console.log({ clients, runtimeFilesChanged: files.length, shortcuts: links.map(c => c.name) });
-  console.log(remove ? "Shortcuts removed. Projects and local CLI preserved." :
-    "AgentDevStack ready. Open a new session in your project.");
+  if (remove) {
+    console.log("Atalhos removidos. Seus projetos e os arquivos locais da ferramenta foram preservados.");
+    return;
+  }
+  console.log("AgentDevStack " + require("./package.json").version + " pronto neste computador.");
+  console.log("Assistentes detectados: " + (clients.join(", ") || "nenhum identificado automaticamente"));
+  console.log("Arquivos atualizados: " + files.length + ". Atalhos alterados: " + links.length + ".");
+  if (action === "update") console.log("Atualize os projetos separadamente para manter as escolhas de cada um.");
+  console.log("Abra uma nova conversa no projeto e diga: Use AgentDevStack e me guie passo a passo.");
+  console.log('Se preferir, abra o terminal na pasta do projeto e rode node "$HOME/.agentdevstack-cli/agentdevstack.mjs" guide');
 }
 
 main(process.argv[2]).catch(error => {

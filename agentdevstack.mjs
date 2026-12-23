@@ -105,7 +105,14 @@ async function main([cmd, ...args]) {
   return changes;
 }
 try {
-  console.log(JSON.stringify(await main(process.argv.slice(2)), null, 2));
+  const args = process.argv.slice(2);
+  if (!args.length || ["guide", "help", "-h", "--help"].includes(args[0])) {
+    const { guide, help } = await import("./lib/guide.mjs");
+    if (args[0] === "guide" && args.length === 1) await guide(process.cwd(), main);
+    else console.log(help);
+  } else {
+    console.log(JSON.stringify(await main(args), null, 2));
+  }
 } catch (err) {
   console.error(err.message);
   process.exitCode = 1;

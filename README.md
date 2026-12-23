@@ -1,23 +1,49 @@
 # AgentDevStack
 
-**Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
+Configure seu assistente de IA para planejar mudanças, testar o resultado e pedir uma segunda revisão. Você escolhe quanto apoio quer em cada projeto.
 
-Versão **0.6.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
+**Versão 0.7.0** · [Guia para iniciantes](docs/comecar.md) · [Atualizar ou remover](#primeiros-passos) · [Todos os comandos](#referência-rápida) · [Documentação](#documentação)
 
-[Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
+## Já instalou? Comece aqui
 
-Use o **AgentDevStack** sobre um projeto existente ou vazio. Ele prepara instruções persistentes para o assistente, identifica ferramentas locais, reserva trabalho sem sobrepor caminhos, executa verificações e mantém um registro local de evidências. O coordenador continua responsável por interpretar o produto, despachar os agentes do aplicativo e revisar o resultado.
+Abra a pasta do projeto no seu assistente. Inicie uma conversa nova e escreva:
 
-> [!IMPORTANT]
-> **Para editar e testar no OpenCode**, use `/agentdevstack-build`. Abra um contexto separado para `/agentdevstack-review`. **Para implementar com vários agentes**, use `/agentdevstack-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+> Use AgentDevStack neste projeto. Me guie passo a passo, explique as opções e mostre o que vai mudar antes de salvar.
+
+No Codex, chame `$agentdevstack`. No OpenCode ou Claude Code, use `/agentdevstack` se o atalho estiver disponível. **Escolha uma das duas formas de configurar**. Se já fez pelo chat, não precisa repetir no terminal.
+
+| O que você quer? | Perfil |
+| --- | --- |
+| Começar com o mínimo e economizar recursos | Essencial |
+| Planejar, testar a interface e revisar em equipe | Profissional |
+| Também avaliar um projeto existente e planejar melhorias | Completo |
+| Escolher cada recurso | Personalizado |
+
+Na dúvida, escolha **Profissional** e **Usar recomendações**. Para um sistema existente que precisa de diagnóstico e plano de melhorias, escolha **Completo**. Você pode mudar de ideia depois.
+
+### Prefere um menu no terminal?
+
+Abra o terminal **na pasta do projeto**. Copie este comando no PowerShell, bash ou zsh:
+
+```sh
+node "$HOME/.agentdevstack-cli/agentdevstack.mjs" guide
+```
+
+Responda com números, confira a pasta e os arquivos e escreva `sim` para salvar. Digite `0` para sair sem salvar. No perfil completo, aprovar a configuração ainda deixa o plano de melhorias aguardando sua decisão.
 
 ## Instalação rápida pelo GitHub
+
+Faça uma vez por computador. Requer Node.js 22.4+, npm e Git. Não exige login no npm nem Docker.
 
 ```sh
 npx --allow-git=root github:raynanfelix/agentdevstack#main
 ```
 
-Requer Node.js 22.4+, npm e Git. Sem login no npm. [Atualizar, remover ou instalar via arquivo](#primeiros-passos).
+Depois, [configure o primeiro projeto](#já-instalou-comece-aqui). No dia a dia, descreva a tarefa em linguagem comum. Exemplo:
+
+> Quero permitir que o leitor compartilhe a retrospectiva sem revelar dados privados. Avalie a ideia, proponha o plano e explique como vai testar.
+
+**Precisa de outra coisa?** [Veja exemplos de pedidos para cada recurso](docs/comecar.md) ou consulte o [mapa da operação](#mapa-da-operação).
 
 ## Project Onboarding no perfil completo
 
@@ -42,6 +68,10 @@ flowchart TD
 Em uma nova conversa, peça para configurar o projeto com o perfil completo. O agente deve mostrar o plano, pedir uma aprovação e executar as missões dentro do escopo autorizado. A CLI pode executar controles internos e organizar o trabalho. Implementações específicas do produto e a revisão dependem de agentes ou pessoas. O relatório registra pendências mesmo quando a instalação foi bem-sucedida.
 
 ## Fluxo recomendado no OpenCode
+
+> [!IMPORTANT]
+> **Para editar e testar no OpenCode**, use `/agentdevstack-build`. Abra um contexto separado para `/agentdevstack-review`. **Para implementar com vários agentes**, use `/agentdevstack-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+
 
 Após registrar o pacote e abrir o projeto, experimente os comandos abaixo em uma alteração autorizada. O primeiro prepara o projeto. O segundo usa o modo Build nativo no diretório atual. O terceiro usa Plan, de preferência em uma sessão nova para evitar herdar a justificativa de quem implementou.
 
@@ -241,6 +271,14 @@ node $r watch 2 120 --send
 
 | Objetivo | Comando após `node $r` | Efeito |
 |---|---|---|
+| Configurar pelo menu | `guide` | Mostra escolhas, arquivos e confirmação |
+| Consultar ajuda | `--help` | Lista os grupos de comandos |
+| Entender o projeto | `doctor --skills` | Mostra o perfil e as habilidades encontradas |
+| Avaliar melhorias | `onboard plan` | Gera o plano do perfil completo |
+| Aplicar o plano aprovado | `onboard apply ID` | Use o identificador exibido após aprovação |
+| Acompanhar melhorias | `onboard report` | Mostra pendências e evidências atuais |
+| Repetir controle local | `onboard retest` | Revalida o controle aprovado |
+| Conferir conclusão | `onboard check` | Sinaliza pendências ou conclusão |
 | Conferir MCPs ao vivo | `inspect mcp` | Consulta o OpenCode local sob pedido e exibe somente contagens reconhecidas |
 | Acompanhar revisão | `gate status` | Confere versão, provas arquivadas, pendências e revisão atual |
 | Descobrir recursos | `inspect tools` | Lê presença de CLIs e metadados locais de modelos e MCP |

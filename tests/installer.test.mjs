@@ -59,3 +59,13 @@ test("installer survives a temporary package and preserves edits", t => {
   assert.notEqual(run("update").status, 0);
   assert.ok(fs.readFileSync(cli, "utf8").endsWith("// user"));
 });
+
+test("installer tells a beginner how to start and distinguishes project updates", t => {
+  const home = profile(t);
+  const run = action => spawnSync(process.execPath, ["install.cjs",action], {
+    env: { ...process.env, USERPROFILE: home, HOME: home }, encoding: "utf8"
+  });
+  assert.match(run("install").stdout, /agentdevstack.mjs" guide/);
+  assert.match(run("update").stdout, /projetos.*separadamente/i);
+  assert.match(run("uninstall").stdout, /preservados/i);
+});

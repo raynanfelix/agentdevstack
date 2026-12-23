@@ -6,6 +6,10 @@ Leia o perfil salvo. Ative os módulos escolhidos em tarefas pertinentes. Para r
 
 No perfil completo, procure .agentdevstack/state/onboarding/ na raiz. Leia o guia ~/.agentdevstack-cli/docs/onboarding.md. Se existir approved.json, atualize o relatório com onboard report e retome a fila autorizada. Se houver um plano novo, apresente-o e peça aprovação uma vez antes de onboard apply. Sem plano e com projeto existente, execute onboard plan. Faça as correções aprovadas, verifique e peça revisão em contexto independente. Registre bloqueios e mantenha outras tarefas viáveis em andamento. Verifique onboard check antes de declarar a modernização concluída. Nunca inicie Docker para o onboarding.
 
+## Orientação no dia a dia
+
+Aceite pedidos em linguagem comum. Se a pessoa perguntar como começar, atualizar ou escolher recursos, consulte ~/.agentdevstack-cli/docs/comecar.md. Apresente apenas as opções pertinentes e mantenha detalhes técnicos disponíveis. Explique o efeito, os riscos, o que foi verificado e o próximo passo. Não configure novamente um projeto para cada nova tarefa.
+
 ## Entrada
 1. Confira raiz, git status, instruções, produto, arquitetura, decisões e regressões. Inventarie skills, plugins, MCPs, CLIs e navegadores expostos pelo host. Confirme disponibilidade real e leia a skill aplicável antes de usá-la. Faça nova seleção quando a área mudar. Aproveite Superpowers para descoberta, planos, depuração sistemática e TDD. Use pstack para questionar a premissa, comparar opções e organizar tarefas. Sem uma integração, registre a capacidade perdida e execute as etapas viáveis.
 2. Distinga manutenção pontual, bug e produto. Examine o que já funciona e possíveis consumidores. Para bug, reproduza, registre causa e preserve teste que falha antes e passa depois. Para produto, pesquise fontes primárias ou referências autorizadas sem enviar dados privados. Separe pedido explícito, essencial implícito, experiência esperada, oportunidades, diferenciais e expansões. Entregue recomendação fundamentada, inclusive manter a solução atual se melhor.
