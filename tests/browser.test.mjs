@@ -80,3 +80,45 @@ test("browser blocks redirects to a different loopback port before contact", asy
   );
   assert.equal(contacts, 0);
 });
+
+test("journey fills a form, submits once and checks the next state", async (t) => {
+  const root = project(t);
+  const server = createServer((req, res) => {
+    res.setHeader("Content-Type", "text/html");
+    res.end(
+      `<body><input id="name"><button onclick="document.body.innerText=document.querySelector('#name').value">OK</button>`,
+    );
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const url = "http://127.0.0.1:" + server.address().port + "/";
+  const args = [
+    url,
+    "--steps",
+    JSON.stringify([
+      ["fill", "#name", "Example"],
+      ["click", "button"],
+      ["expect", "Example"],
+    ]),
+  ];
+  const report = await browser(root, args);
+  assert.equal(report.steps, 3);
+  assert.ok(
+    !fs.readFileSync(join(root, report.artifact), "utf8").includes("Example"),
+  );
+  await assert.rejects(
+    browser(root, [url, "--steps", '[["click","button"]]']),
+    /etapas/,
+  );
+  await assert.rejects(
+    browser(root, [url, "--steps", '[["eval","abc"],["expect","x"]]']),
+    /etapas/,
+  );
+});
+
+test("bad journey JSON never echoes submitted text", async (t) => {
+  await assert.rejects(
+    browser(project(t), ["http://127.0.0.1:3000/", "--steps", "SENSITIVE"]),
+    (error) => !error.message.includes("SENSITIVE"),
+  );
+});

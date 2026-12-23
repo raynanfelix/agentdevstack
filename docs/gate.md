@@ -38,3 +38,7 @@ O cálculo lê HEAD, índice e conteúdo dos arquivos rastreados e novos não ig
 O campo tree identifica os caminhos, modos e conteúdos presentes, independentemente do índice e de HEAD. O gate recusa resolver um achado apenas com git add ou um novo commit sem alteração da árvore. Mesmo após resolução, review e check recusam uma árvore idêntica a qualquer versão reprovada nesse diário. Mudanças em outros arquivos podem gerar uma árvore diferente. O revisor continua responsável por verificar a correção específica.
 
 Cada registro salva uma cópia em `.raynan/state/<sha256>.json`. O check confere todas as cópias referenciadas no diário, inclusive relatórios de achados e resoluções anteriores. Preserve o diretório completo. Se faltar uma cópia, restaure o relatório original com os mesmos bytes no caminho indicado pelo hash do registro.
+
+## Antes da revisão
+
+`node $r gate status` consulta os arquivos arquivados e exibe a impressão atual, verified, author, reviewed, previouslyRejected e open. Não registra uma autorização. Um verified verdadeiro não resolve achados pendentes. Use gate check para decidir se os critérios locais foram atendidos. Nunca use outro identificador para simular um revisor.

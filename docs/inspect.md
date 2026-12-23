@@ -14,3 +14,7 @@ Execute na raiz de um projeto confiável. $r representa o caminho do raynan.mjs.
 monitor requer o módulo maintenance. Aceita de 1 a 2.880 medições com intervalos de 60 a 86.400 segundos. Salva resultados em .raynan/state e depende do processo aberto. Nenhuma tarefa de sistema é criada. Use Ctrl+C para parar. Se o número de um PR estiver errado, interrompa e verifique a origem antes de consultar novamente.
 
 A inspeção reprova ausência de checks, head instável, retorno parcial de arquivos, pedidos de alteração e aprovação sem referência à revisão correta. A saída de inspect pr é informativa, leia blockers mesmo quando o comando sai com código zero. A ausência de blockers não avalia a lógica do código. Revise o diff completo da ponta e as permissões de merge no GitHub. Se a CLI não devolver o SHA da revisão, o resultado continuará pendente. Após qualquer novo envio, repita a avaliação.
+
+## Conexões do OpenCode
+
+`node $r inspect mcp` pede a `opencode mcp list --standalone` o estado do projeto atual. Ao contrário de inspect tools, a execução pode iniciar integrações configuradas. Use em projetos confiáveis e quando autorizado. Não imprime URLs, nomes, credenciais ou mensagens brutas. empty indica ausência de servidores nessa instância. reported conta as etiquetas connected e disconnected. unknown significa formato não reconhecido. Isso não verifica permissões nem exercita uma operação MCP.

@@ -103,3 +103,19 @@ test("check requires intact archived reports even when input logs are reused", (
   write(".raynan/state/" + sha256 + ".json", "tampered");
   assert.throws(() => run("check"), /arquivada/);
 });
+
+test("review packet only identifies verified current tree and includes outstanding findings", (t) => {
+  const { run, record, write } = project(t);
+  assert.equal(run("status").verified, false);
+  record("verify", "dev");
+  const status = run("status");
+  assert.equal(status.author, "dev");
+  assert.equal(status.verified, true);
+  assert.equal(status.reviewed, false);
+  record("review", "another");
+  assert.equal(run("status").reviewed, true);
+  write("change", "x");
+  assert.equal(run("status").verified, false);
+  record("finding", "C1", "critical");
+  assert.deepEqual(run("status").open, [{ id: "c1", severity: "critical" }]);
+});

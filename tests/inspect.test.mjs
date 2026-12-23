@@ -113,3 +113,29 @@ test("PR reports stale approval, missing files and pending checks", async () => 
   for (const reason of ["review", "files", "checks"])
     assert.ok(result.blockers.includes(reason));
 });
+
+test("OpenCode live MCP status never prints server URLs, auth or raw data", async () => {
+  const run = async () => "No MCP servers configured";
+  const empty = await inspect(".", ["mcp"], { run });
+  assert.equal(empty.runtime, "empty");
+  const result = await inspect(".", ["mcp"], {
+    run: async () =>
+      "demo connected https://private/?token=SECRET\nother disconnected https://private/connected",
+  });
+  assert.equal(result.connected, 1);
+  assert.equal(result.disconnected, 1);
+  assert.ok(!JSON.stringify(result).includes("SECRET"));
+  assert.equal(
+    (await inspect(".", ["mcp"], { run: async () => "unknown response" }))
+      .runtime,
+    "unknown",
+  );
+});
+
+test("ambiguous MCP descriptions do not assert a connection", async () => {
+  const report = await inspect(".", ["mcp"], {
+    run: async () => "demo not connected",
+  });
+  assert.equal(report.runtime, "unknown");
+  assert.equal(report.connected, 0);
+});

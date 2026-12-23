@@ -2,14 +2,39 @@
 
 **Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-Versão **0.2.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
+Versão **0.3.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
 [Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
 Use o **Raynan** sobre um projeto existente ou vazio. Ele prepara instruções persistentes para o assistente, identifica ferramentas locais, reserva trabalho sem sobrepor caminhos, executa verificações e mantém um registro local de evidências. O coordenador continua responsável por interpretar o produto, despachar os agentes do aplicativo e revisar o resultado.
 
 > [!IMPORTANT]
-> **Para implementar com vários agentes**, use `/raynan-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+> **Para editar e testar no OpenCode**, use `/raynan-build`. Abra um contexto separado para `/raynan-review`. **Para implementar com vários agentes**, use `/raynan-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+
+## Fluxo recomendado no OpenCode
+
+Após registrar o pacote e abrir o projeto, experimente os comandos abaixo em uma alteração autorizada. O primeiro prepara o projeto. O segundo usa o modo Build nativo no diretório atual. O terceiro usa Plan, de preferência em uma sessão nova para evitar herdar a justificativa de quem implementou.
+
+```text
+/setup-raynan
+/raynan-build Corrigir a soma de itens vazios. Criar regressão e rodar os testes.
+/raynan-review Conferir o diff, o caso vazio e o impacto nos consumidores.
+```
+
+```mermaid
+flowchart LR
+  A["Projeto aberto"] --> B["Build · edita e testa"]
+  B --> C["gate status · identifica a versão"]
+  C --> D["Plan · revisa em outra sessão"]
+  D -->|Achado| B
+  D -->|Parecer independente| E["Registrar provas e gate check"]
+  E --> F["PR autorizado"]
+  F --> G["GitHub Actions · suíte do Raynan"]
+```
+
+O aplicativo controla as permissões e o histórico de sessões. Retome o chat pelo cliente e confira a árvore Git antes de continuar. Não é preciso manter um segundo serviço do Raynan. O [roteiro nativo](docs/native.md) explica a distinção entre execução, parecer e aprovação.
+
+**Verificação local.** No OpenCode 2.4.3 para Windows, o agente Build editou um módulo de exemplo e executou um teste Node. Plan leu a implementação e o teste em uma sessão independente. O exercício usou a CLI com os agentes nativos e dados sintéticos. Os atalhos foram registrados em disco. O exercício não cobre todos os aplicativos, modelos ou interfaces gráficas.
 
 ## Mapa da operação
 
@@ -166,12 +191,14 @@ node $r dispatch opencode 2 --send
 node $r watch 2 120 --send
 ```
 
-`--send` autoriza envio ao provedor. Nunca coloque dados sensíveis nas missões. watch acompanha a fila por até 120 minutos neste exemplo. A CLI seleciona candidatos gratuitos do OpenCode sem fixar um fornecedor de modelo. O perfil de custo é uma heurística pelos nomes, não mede preços ou tokens. Uma resposta fica em revisão até o coordenador confirmar o resultado. O limite de cota interrompe o trabalho afetado. [Detalhes de isolamento, privacidade e retomada](docs/dispatch.md).
+`--send` autoriza envio ao provedor. Nunca coloque dados sensíveis nas missões. watch acompanha a fila por até 120 minutos neste exemplo. Para trabalhar diretamente em código, use Build no projeto aberto. A CLI de consultas seleciona candidatos gratuitos do OpenCode sem fixar um fornecedor de modelo. O perfil de custo é uma heurística pelos nomes, não mede preços ou tokens. Uma resposta fica em revisão até o coordenador confirmar o resultado. O limite de cota interrompe o trabalho afetado. [Detalhes de isolamento, privacidade e retomada](docs/dispatch.md).
 
 ## Referência rápida
 
 | Objetivo | Comando após `node $r` | Efeito |
 |---|---|---|
+| Conferir MCPs ao vivo | `inspect mcp` | Consulta o OpenCode local sob pedido e exibe somente contagens reconhecidas |
+| Acompanhar revisão | `gate status` | Confere versão, provas arquivadas, pendências e revisão atual |
 | Descobrir recursos | `inspect tools` | Lê presença de CLIs e metadados locais de modelos e MCP |
 | Encontrar lacunas | `inspect health` | Sugere controles ausentes de JS, Python e CI |
 | Iniciar verificações | `bootstrap` | Prévia de controle básico JS ou Python. Adicione `--apply` para gravar |
@@ -203,6 +230,8 @@ stateDiagram-v2
 ```
 
 O [protocolo de evidências](docs/gate.md) registra achados, verifica arquivos arquivados e invalida resultados antigos. IDs distintos não provam identidades distintas. O diário é local, sob controle do operador. Proteção de branch, CI obrigatório e aprovação independente no servidor devem ser configurados separadamente. Não há pentest automático, merge ou deploy.
+
+O [workflow de PRs](.github/workflows/check.yml) executa a suíte do próprio Raynan em pull requests destinados à main ou por disparo manual. Usa permissões de leitura. Ele não foi instalado nos projetos consumidores. Um check em CI só bloqueia merge quando a proteção correspondente está ativa no servidor.
 
 ## Como verificar a instalação
 

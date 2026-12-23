@@ -11,8 +11,10 @@ Use o diretório raiz confirmado do projeto como cwd. O pacote local fica em ~/r
 4. Leia .raynan/workflow.md e .raynan/engineering.md. Configure os controles da stack dentro do escopo autorizado, usando ferramentas instaladas antes de propor dependências. Em projeto vazio descubra a intenção e escolha a stack antes de gerar aplicação. Não trate instalação como prova de testes. Em tarefas longas consulte docs/queue.md do pacote e reserve ondas reais. Antes de aprovação consulte docs/gate.md. Se faltar ambiente, explicite pendências.
 5. Entregue efeito em linguagem simples, inventário e links de arquivos alterados, riscos, resultados observados e próximos passos. Ao atualizar o setup, use o pacote local revisado, preserve personalizações e nunca faça pull, push, deploy ou agendamento automaticamente.
 
-## Operação da versão 0.2
+## Operação da versão 0.3
 
 - No diagnóstico inclua inspect health, inspect tools e bootstrap (prévia). Não abra conexões MCP só porque existem entradas no inventário.
 - Para distribuir implementação, leia docs/dispatch.md no pacote. Confirme suporte a subagentes antes de reservar. Use dispatch native N, delegue cada pacote uma vez e confira testes e diff antes de queue done. Sem delegação, informe execução sequencial. dispatch opencode e watch enviam missões a terceiros e exigem autorização específica.
 - Em interface local autorizada use browser com URL e texto de aceite. Leia docs/browser.md para os limites. Para conferir um PR solicitado use inspect pr NUMERO. Para monitoramento consulte docs/inspect.md e respeite os limites escolhidos.
+
+- No OpenCode use /raynan-build para edição e testes no projeto e /raynan-review em contexto separado para parecer. Consulte docs/native.md e gate status. A retomada é do próprio cliente. Não use o executor textual para editar código. Para jornada local consulte browser --steps em docs/browser.md. inspect mcp pode iniciar integrações, use apenas sob pedido.
