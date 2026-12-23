@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { bootstrap } from "../lib/bootstrap.mjs";
 
 function fixture(t, files) {
-  const root = fs.mkdtempSync(join(tmpdir(), "raynan-baseline-"));
+  const root = fs.mkdtempSync(join(tmpdir(), "agentdevstack-baseline-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files))
     fs.writeFileSync(join(root, name), text);
@@ -65,7 +65,7 @@ test("sem escrita em projetos ambíguos ou já equipados", (t) => {
 test("recusa saída por diretório vinculado", (t) => {
   const root = fixture(t, { "requirements.txt": "" });
   const outside = fixture(t, {});
-  fs.symlinkSync(outside, join(root, ".raynan"), "junction");
+  fs.symlinkSync(outside, join(root, ".agentdevstack"), "junction");
   assert.throws(() => bootstrap(root, ["--apply"]));
   assert.deepEqual(fs.readdirSync(outside), []);
 });

@@ -24,8 +24,8 @@ O pedido é transformar intenção em produto sustentável, com pouca supervisã
 | 16 Aprendizado | Preferências pessoais, perfil local, docs de engenharia, estado de execução | Evitar que um defeito recorrente dependa só de memória textual |
 | 17 Comunicação | Fluxo. Explicação leiga seguida de detalhes técnicos e links | Localizar arquivos, testes, riscos e limites em uma leitura |
 | 18 Rotinas | Host. Preparar proposta com frequência, limites, dono e cancelamento | Somente agendar com autorização e confirmar o registro no agendador |
-| 19 Distribuição | CLI privada, registro local e guias portáteis | Checar manifesto, prévia, reversão e arquivos de entrada |
-| 20 Piloto | Testes Node em temporários e Prisma Player em branch separada | Comparar conteúdo humano, checar Git, rodar suíte, simular novo chat |
+| 19 Distribuição | CLI pública, registro local e guias portáteis | Checar manifesto, prévia, reversão e arquivos de entrada |
+| 20 Piloto | Testes Node em temporários e Aplicativo SaaS em branch separada | Comparar conteúdo humano, checar Git, rodar suíte, simular novo chat |
 | 21 Preferências | Perfil pessoal completo em pt-BR. Sem telemetria no núcleo | Consultar profile.json e configuração global, sem segredos |
 
 ## Decisões de implementação

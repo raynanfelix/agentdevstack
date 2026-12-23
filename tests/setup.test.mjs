@@ -7,7 +7,7 @@ import path from "node:path";
 import { install, doctor } from "../lib/setup.mjs";
 
 function project(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "raynan-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentdevstack-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
   const write = (name, data) => fs.writeFileSync(path.join(root, name), data);
@@ -25,7 +25,7 @@ test("preview, repeat, change mode, retain human changes and uninstall", (t) => 
   assert.deepEqual(install(root, "complete", true), []);
   write("AGENTS.md", first + "Novo texto");
   install(root, "essential", true);
-  assert.equal(JSON.parse(read(".raynan/profile.json")).mode, "essential");
+  assert.equal(JSON.parse(read(".agentdevstack/profile.json")).mode, "essential");
   install(root, "remove", true);
   assert.equal(read("AGENTS.md"), original + "Novo texto");
   assert.ok(!fs.existsSync(path.join(root, "CLAUDE.md")));
@@ -34,15 +34,15 @@ test("manual edits to managed content fail closed before any write", (t) => {
   const { root, read, write } = project(t);
   install(root, "professional", true);
   const before = read("AGENTS.md");
-  write(".raynan/profile.json", "{}");
+  write(".agentdevstack/profile.json", "{}");
   assert.throws(() => install(root, "complete", true));
   assert.equal(read("AGENTS.md"), before);
-  assert.equal(read(".raynan/profile.json"), "{}");
+  assert.equal(read(".agentdevstack/profile.json"), "{}");
 });
 test("unsafe links and unknown modes rejected", (t) => {
   const { root } = project(t);
   assert.throws(() => install(root, "typo", true));
-  fs.symlinkSync(project(t).root, path.join(root, ".raynan"), "junction");
+  fs.symlinkSync(project(t).root, path.join(root, ".agentdevstack"), "junction");
   assert.throws(() => install(root, "complete", true));
 });
 test("diagnosis reads script names without performing install", (t) => {
@@ -55,27 +55,27 @@ test("diagnosis reads script names without performing install", (t) => {
 test("never strip a human prefix on manifest tampering", (t) => {
   const { root, write, read } = project(t);
   install(root, "complete", true);
-  const data = JSON.parse(read(".raynan/managed.json"));
+  const data = JSON.parse(read(".agentdevstack/managed.json"));
   write("AGENTS.md", "real");
   data.files["AGENTS.md"] = {
     length: 4,
     hash: crypto.hash("sha256", "real"),
     created: true,
   };
-  write(".raynan/managed.json", JSON.stringify(data));
+  write(".agentdevstack/managed.json", JSON.stringify(data));
   assert.throws(() => install(root, "remove", true));
   assert.equal(read("AGENTS.md"), "real");
 });
 test("removal protects state after CRLF checkout", (t) => {
   const { root, write, read } = project(t);
   install(root, "complete", true);
-  fs.mkdirSync(path.join(root, ".raynan/state"));
-  write(".raynan/state/queue.json", "[]");
+  fs.mkdirSync(path.join(root, ".agentdevstack/state"));
+  write(".agentdevstack/state/queue.json", "[]");
   write("AGENTS.md", read("AGENTS.md").replaceAll("\n", "\r\n"));
   install(root, "remove", true);
   assert.match(read(".gitignore"), /state/);
   install(root, "complete", true);
-  assert.equal(read(".raynan/state/queue.json"), "[]");
+  assert.equal(read(".agentdevstack/state/queue.json"), "[]");
 });
 
 test("preserve UTF-8 BOM and first ignore rule through install and removal", (t) => {

@@ -58,7 +58,7 @@ async function main([cmd, ...args]) {
   const old =
     cmd === "remove"
       ? null
-      : JSON.parse(read(root, ".raynan/profile.json") ?? "null");
+      : JSON.parse(read(root, ".agentdevstack/profile.json") ?? "null");
   const mode =
     cmd === "setup" ? args.shift() : cmd === "remove" ? "remove" : old?.mode;
   if (!mode || (mode === "remove" && cmd !== "remove"))

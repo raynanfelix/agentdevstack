@@ -1,16 +1,23 @@
 {
-  "name": "raynan-engineering",
-  "version": "0.4.0",
-  "private": true,
+  "name": "agentdevstack",
+  "version": "0.5.0",
   "type": "module",
   "engines": {
     "node": ">=22.4"
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check raynan.mjs && node --test"
+    "check": "node --check agentdevstack.mjs && node --test"
   },
   "bin": {
-    "setup-raynan": "install.cjs"
-  }
+    "agentdevstack": "install.cjs"
+  },
+  "description": "Portable engineering workflows, independent reviews and verification for AI coding agents",
+  "files": [
+    "install.cjs",
+    "agentdevstack.mjs",
+    "lib",
+    "docs",
+    "skill"
+  ]
 }

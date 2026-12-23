@@ -1,24 +1,24 @@
-# Raynan Engineering
+# AgentDevStack
 
 **Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-Versão **0.4.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
+Versão **0.5.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
 [Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
-Use o **Raynan** sobre um projeto existente ou vazio. Ele prepara instruções persistentes para o assistente, identifica ferramentas locais, reserva trabalho sem sobrepor caminhos, executa verificações e mantém um registro local de evidências. O coordenador continua responsável por interpretar o produto, despachar os agentes do aplicativo e revisar o resultado.
+Use o **AgentDevStack** sobre um projeto existente ou vazio. Ele prepara instruções persistentes para o assistente, identifica ferramentas locais, reserva trabalho sem sobrepor caminhos, executa verificações e mantém um registro local de evidências. O coordenador continua responsável por interpretar o produto, despachar os agentes do aplicativo e revisar o resultado.
 
 > [!IMPORTANT]
-> **Para editar e testar no OpenCode**, use `/raynan-build`. Abra um contexto separado para `/raynan-review`. **Para implementar com vários agentes**, use `/raynan-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
+> **Para editar e testar no OpenCode**, use `/agentdevstack-build`. Abra um contexto separado para `/agentdevstack-review`. **Para implementar com vários agentes**, use `/agentdevstack-team` num host que ofereça subagentes. **Para pareceres em paralelo**, a CLI pode iniciar processos OpenCode diretamente. Estes produzem texto para revisão, sem editar o projeto. Os dois caminhos compartilham a fila.
 
 ## Fluxo recomendado no OpenCode
 
 Após registrar o pacote e abrir o projeto, experimente os comandos abaixo em uma alteração autorizada. O primeiro prepara o projeto. O segundo usa o modo Build nativo no diretório atual. O terceiro usa Plan, de preferência em uma sessão nova para evitar herdar a justificativa de quem implementou.
 
 ```text
-/setup-raynan
-/raynan-build Corrigir a soma de itens vazios. Criar regressão e rodar os testes.
-/raynan-review Conferir o diff, o caso vazio e o impacto nos consumidores.
+/agentdevstack
+/agentdevstack-build Corrigir a soma de itens vazios. Criar regressão e rodar os testes.
+/agentdevstack-review Conferir o diff, o caso vazio e o impacto nos consumidores.
 ```
 
 ```mermaid
@@ -32,19 +32,19 @@ flowchart LR
   F --> G["Revisor independente · diff e testes por SHA"]
 ```
 
-O aplicativo controla as permissões e o histórico de sessões. Retome o chat pelo cliente e confira a árvore Git antes de continuar. Não é preciso manter um segundo serviço do Raynan. O [roteiro nativo](docs/native.md) explica a distinção entre execução, parecer e aprovação.
+O aplicativo controla as permissões e o histórico de sessões. Retome o chat pelo cliente e confira a árvore Git antes de continuar. Não é preciso manter um segundo serviço do AgentDevStack. O [roteiro nativo](docs/native.md) explica a distinção entre execução, parecer e aprovação.
 
 **Verificação local.** No OpenCode 2.4.3 para Windows, o agente Build editou um módulo de exemplo e executou um teste Node. Plan leu a implementação e o teste em uma sessão independente. O exercício usou a CLI com os agentes nativos e dados sintéticos. Os atalhos foram registrados em disco. O exercício não cobre todos os aplicativos, modelos ou interfaces gráficas.
 
 ### Após abrir ou atualizar um PR
 
-O coordenador chama um revisor em contexto separado, sem solicitar revisão a outra pessoa no GitHub. Para iniciar manualmente no OpenCode, use `/raynan-pr 12`. O comando pede uma sessão filha de Plan. O revisor verifica a ponta antes e depois de ler o diff, examina as provas dos testes locais e devolve um parecer ao coordenador. Novo push exige nova revisão. [Procedimento e limites](docs/native.md).
+O coordenador chama um revisor em contexto separado, sem solicitar revisão a outra pessoa no GitHub. Para iniciar manualmente no OpenCode, use `/agentdevstack-pr 12`. O comando pede uma sessão filha de Plan. O revisor verifica a ponta antes e depois de ler o diff, examina as provas dos testes locais e devolve um parecer ao coordenador. Novo push exige nova revisão. [Procedimento e limites](docs/native.md).
 
 ## Mapa da operação
 
 ```mermaid
 flowchart TB
-  U["Você descreve o resultado desejado"] --> S["/setup-raynan · diagnóstico e perfil"]
+  U["Você descreve o resultado desejado"] --> S["/agentdevstack · diagnóstico e perfil"]
   S --> I["Inventário de código, comandos, skills, CLI e MCP"]
   I --> P["Descoberta de produto · usuários, jornadas e riscos"]
   P --> D{"Há decisões em aberto?"}
@@ -91,57 +91,26 @@ O diagrama descreve responsabilidades do assistente e operações locais. As cai
 
 ## Primeiros passos
 
-### Instalação em um comando
+### Instalação
 
-Use PowerShell, bash ou zsh com Node.js 22.4+, Git e GitHub CLI autenticado no repositório privado. Confira [o instalador](install.cjs) antes de executar. O comando baixa e executa a versão de main com as permissões do usuário.
+**Disponível agora pelo GitHub** · Baixe `agentdevstack.tgz` em **Releases** e abra o terminal na pasta do download. Requer Node.js 22.4+ e npm.
 
-```sh
-node -e "const run=require('child_process').execFileSync;run(process.execPath,['-'],{input:run('gh',['api','repos/raynanfelix/raynan-engineering/contents/install.cjs','-H','Accept: application/vnd.github.raw']),stdio:['pipe','inherit','inherit']})"
-```
+| Operação | Comando |
+| --- | --- |
+| Instalar | `npx "file:$PWD/agentdevstack.tgz"` |
+| Atualizar após baixar a versão nova | `npx "file:$PWD/agentdevstack.tgz" update` |
+| Remover integrações | `npx "file:$PWD/agentdevstack.tgz" uninstall` |
 
-**Atualizar o pacote e registrar novas ferramentas**
-
-```sh
-node "$HOME/raynan-engineering/install.cjs" update
-```
-
-**Desinstalar as integrações**
-
-```sh
-node "$HOME/raynan-engineering/install.cjs" uninstall
-```
-
-O instalador cria ou reutiliza ~/raynan-engineering e só avança main sem divergência. Alterações locais e origem inesperada interrompem a operação. A remoção preserva o clone, perfis e projetos. A atualização de cada projeto continua separada.
+O pacote ainda não está publicado no registro npm. Se preferir usar o código-fonte, extraia o ZIP do repositório e rode `node install.cjs` na raiz.
+O instalador mantém a CLI em `~/.agentdevstack-cli`. A remoção preserva essa cópia e os projetos. A atualização global e a atualização de um projeto são operações independentes. Evite misturar versões de outros instaladores no mesmo projeto.
 
 A detecção usa configurações locais e executáveis no PATH. O registro em ~/.agents/skills atende clientes compatíveis como Codex. Os atalhos de Claude Code e OpenCode ficam preparados mesmo antes da instalação desses clientes. Cursor, Gemini CLI e Copilot detectados recebem a skill em suas pastas padrão de usuário. Diretórios personalizados e clientes sem suporte a skills podem exigir configuração manual. Abra uma sessão nova no projeto e verifique se a skill foi carregada.
 
-### Alternativa manual
-Clone o repositório privado com uma conta autorizada. Execute os comandos no terminal do usuário que usa os assistentes. Nenhuma chave deve ser adicionada ao código.
-
-### Windows · PowerShell
-
-```powershell
-gh repo clone raynanfelix/raynan-engineering "$HOME/raynan-engineering"
-$r = "$HOME/raynan-engineering/raynan.mjs"
-node $r register install
-node $r register install --apply
-```
-
-### Linux ou macOS
-
-```bash
-gh repo clone raynanfelix/raynan-engineering "$HOME/raynan-engineering"
-r="$HOME/raynan-engineering/raynan.mjs"
-node "$r" register install --apply
-```
-
-Se já instalou, não clone novamente. Defina a variável e use a cópia existente. O registro grava atalhos em `~/.agents/skills`, `~/.claude/skills` e `~/.config/opencode/commands`. Eles apontam para o caminho do pacote. Abra uma sessão nova no **projeto alvo**.
-
 | Aplicativo | Entrada |
 |---|---|
-| OpenCode | `/setup-raynan` para configurar e `/raynan-team` para distribuir a fila |
-| Claude Code | `/setup-raynan` se a skill foi carregada pelo cliente |
-| Codex | `$setup-raynan` ou solicitação natural pelo nome |
+| OpenCode | `/agentdevstack` para configurar e `/agentdevstack-team` para distribuir a fila |
+| Claude Code | `/agentdevstack` se a skill foi carregada pelo cliente |
+| Codex | `$agentdevstack` ou solicitação natural pelo nome |
 | Capy, Cursor e outros | Verifique se o cliente lê AGENTS.md ou indique [a skill](skill/SKILL.md) e [o fluxo](skill/references/workflow.md) |
 
 ### Configure o projeto alvo
@@ -149,6 +118,7 @@ Se já instalou, não clone novamente. Defina a variável e use a cópia existen
 Entre na raiz do projeto. Os exemplos seguintes usam PowerShell. No bash, use aspas ao redor de `"$r"`.
 
 ```powershell
+$r = "$HOME/.agentdevstack-cli/agentdevstack.mjs"
 node $r doctor --skills
 node $r inspect tools
 node $r inspect health
@@ -157,7 +127,7 @@ node $r setup complete language=pt-BR budget=quality --apply
 node $r update
 ```
 
-A prévia lista arquivos. A última chamada deve devolver `[]` quando o projeto estiver atualizado. Você encontrará um **bloco delimitado** em AGENTS.md e CLAUDE.md, uma regra de proteção no .gitignore e o perfil, dois roteiros e um manifesto em .raynan. Confira `git check-ignore .raynan/state/example` antes de guardar qualquer evidência.
+A prévia lista arquivos. A última chamada deve devolver `[]` quando o projeto estiver atualizado. Você encontrará um **bloco delimitado** em AGENTS.md e CLAUDE.md, uma regra de proteção no .gitignore e o perfil, dois roteiros e um manifesto em .agentdevstack. Confira `git check-ignore .agentdevstack/state/example` antes de guardar qualquer evidência.
 
 | Perfil | Quando usar | O que acrescenta |
 |---|---|---|
@@ -170,7 +140,7 @@ A prévia lista arquivos. A última chamada deve devolver `[]` quando o projeto 
 node $r setup custom modules=agents,review,browser agents=limited browser=request budget=economic --apply
 ```
 
-A [skill](skill/SKILL.md) conduz a entrevista, usa preferências pessoais em `~/.config/raynan/profile.json` quando disponíveis e respeita escolhas explícitas. A CLI usa as opções fornecidas e o perfil do projeto. Para alterar, repita setup. Não use um perfil menor para dispensar um bloqueio crítico.
+A [skill](skill/SKILL.md) conduz a entrevista, usa preferências pessoais em `~/.config/agentdevstack/profile.json` quando disponíveis e respeita escolhas explícitas. A CLI usa as opções fornecidas e o perfil do projeto. Para alterar, repita setup. Não use um perfil menor para dispensar um bloqueio crítico.
 
 ## Uma entrega com três missões
 
@@ -183,7 +153,7 @@ node $r queue add integrar "Conferir interface e contrato" tests/journey code-re
 node $r queue list
 ```
 
-No OpenCode, peça `/raynan-team 2`. Se o cliente não suporta esse comando, um coordenador com duas vagas pode executar `node $r dispatch native 2` e enviar cada objeto retornado a um agente separado. **Escolha uma das duas formas**, pois o comando já reserva os itens. Substitua nomes de skills indisponíveis antes de cadastrar.
+No OpenCode, peça `/agentdevstack-team 2`. Se o cliente não suporta esse comando, um coordenador com duas vagas pode executar `node $r dispatch native 2` e enviar cada objeto retornado a um agente separado. **Escolha uma das duas formas**, pois o comando já reserva os itens. Substitua nomes de skills indisponíveis antes de cadastrar.
 
 ```mermaid
 sequenceDiagram
@@ -268,7 +238,7 @@ Na pasta do pacote, rode `npm run check`. A suíte exercita pastas temporárias,
 
 | Situação | Ação |
 |---|---|
-| Atalho ausente | Reinicie a sessão e confira os caminhos de registro. No Windows use RAYNAN_OPENCODE_BIN para apontar ao executável nativo |
+| Atalho ausente | Reinicie a sessão e confira os caminhos de registro. No Windows use AGENTDEVSTACK_OPENCODE_BIN para apontar ao executável nativo |
 | Erro 429 | Consulte a fila e aguarde a cota antes de retomar. Não há troca automática para um serviço pago |
 | Tarefa parada em running | Confira o checkpoint e processos anteriores. Uma proposta textual ainda precisa de revisão |
 | Conflito ao atualizar | Compare o bloco gerenciado e as edições humanas. Preserve o texto original antes de reconciliar |

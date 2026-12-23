@@ -11,7 +11,7 @@ function project(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "-q"], { cwd: root });
   const write = (name, data) => writeFileSync(join(root, name), data);
-  write(".gitignore", ".raynan/state/\n*.log\n");
+  write(".gitignore", ".agentdevstack/state/\n*.log\n");
   const run = (...args) => gate(root, args);
   const record = (action, ...args) => {
     write(
@@ -65,7 +65,7 @@ for (const severity of ["high", "critical"])
 
 test("refuses redirected state", (t) => {
   const { root, run } = project(t);
-  symlinkSync(tmpdir(), join(root, ".raynan"), "junction");
+  symlinkSync(tmpdir(), join(root, ".agentdevstack"), "junction");
   assert.throws(() => run("snapshot"), /link/);
 });
 
@@ -100,7 +100,7 @@ test("check requires intact archived reports even when input logs are reused", (
   record("review", "peer");
   write("verify.log", "overwritten");
   assert.equal(run("check").ok, true);
-  write(".raynan/state/" + sha256 + ".json", "tampered");
+  write(".agentdevstack/state/" + sha256 + ".json", "tampered");
   assert.throws(() => run("check"), /arquivada/);
 });
 

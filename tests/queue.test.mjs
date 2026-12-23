@@ -59,7 +59,7 @@ test("invalid delegation cannot change state", (t) => {
 
 test("rejects redirected state", (t) => {
   const { root, run } = fixture(t);
-  fs.symlinkSync(root, join(root, ".raynan"), "junction");
+  fs.symlinkSync(root, join(root, ".agentdevstack"), "junction");
   assert.throws(() => run("list"), /diretório/);
 });
 

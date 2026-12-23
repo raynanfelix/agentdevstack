@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { inspect } from "../lib/inspect.mjs";
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "raynan-inspect-"));
+  const root = mkdtempSync(join(tmpdir(), "agentdevstack-inspect-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   function put(name, value) {
     const path = join(root, name);

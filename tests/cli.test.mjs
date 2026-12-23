@@ -12,7 +12,7 @@ test("CLI preserves settings on update, supports custom and diagnoses without sh
     JSON.parse(
       execFileSync(
         process.execPath,
-        [fileURLToPath(new URL("../raynan.mjs", import.meta.url)), ...args],
+        [fileURLToPath(new URL("../agentdevstack.mjs", import.meta.url)), ...args],
         { cwd, stdio: "pipe" },
       ),
     );
@@ -33,12 +33,12 @@ test("portable launchers preserve unowned home files", async (t) => {
   assert.ok(register(home, "install", true).length >= 7);
   assert.deepEqual(register(home, "install", true), []);
   const reviewer = fs.readFileSync(
-    path.join(home, ".config/opencode/commands/raynan-pr.md"),
+    path.join(home, ".config/opencode/commands/agentdevstack-pr.md"),
     "utf8",
   );
   assert.match(reviewer, /^subagent: true$/m);
   assert.match(reviewer, /^agent: plan$/m);
-  const command = path.join(home, ".config/opencode/commands/setup-raynan.md");
+  const command = path.join(home, ".config/opencode/commands/agentdevstack.md");
   fs.writeFileSync(command, "minha regra");
   assert.throws(() => register(home, "remove", true));
   assert.equal(fs.readFileSync(command, "utf8"), "minha regra");
@@ -50,7 +50,7 @@ test("run verifies a named npm script, refuses a failing or changing result", (t
   const run = (...args) =>
     execFileSync(
       process.execPath,
-      [fileURLToPath(new URL("../raynan.mjs", import.meta.url)), ...args],
+      [fileURLToPath(new URL("../agentdevstack.mjs", import.meta.url)), ...args],
       { cwd, stdio: "pipe" },
     );
   fs.writeFileSync(
@@ -73,7 +73,7 @@ test("run verifies a named npm script, refuses a failing or changing result", (t
   assert.throws(() => run("run", "dev", "change"));
   run("run", "dev", "test");
   const records = fs
-    .readFileSync(path.join(cwd, ".raynan/state/gate.jsonl"), "utf8")
+    .readFileSync(path.join(cwd, ".agentdevstack/state/gate.jsonl"), "utf8")
     .trim()
     .split("\n")
     .filter((row) => JSON.parse(row).action !== "invalidate");

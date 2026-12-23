@@ -1,6 +1,6 @@
 # Diagnóstico e manutenção
 
-Execute na raiz de um projeto confiável. $r representa o caminho do raynan.mjs.
+Execute na raiz de um projeto confiável. $r representa o caminho do agentdevstack.mjs.
 
 | Comando | Resultado e limite |
 |---|---|
@@ -11,7 +11,7 @@ Execute na raiz de um projeto confiável. $r representa o caminho do raynan.mjs.
 | node $r monitor health 3 300 | Três diagnósticos locais, primeiro imediato, demais após cinco minutos cada |
 | node $r monitor pr 3 300 12 | Verifica o PR 12 até três vezes e para ao detectar impedimento |
 
-monitor requer o módulo maintenance. Aceita de 1 a 2.880 medições com intervalos de 60 a 86.400 segundos. Salva resultados em .raynan/state e depende do processo aberto. Nenhuma tarefa de sistema é criada. Use Ctrl+C para parar. Se o número de um PR estiver errado, interrompa e verifique a origem antes de consultar novamente.
+monitor requer o módulo maintenance. Aceita de 1 a 2.880 medições com intervalos de 60 a 86.400 segundos. Salva resultados em .agentdevstack/state e depende do processo aberto. Nenhuma tarefa de sistema é criada. Use Ctrl+C para parar. Se o número de um PR estiver errado, interrompa e verifique a origem antes de consultar novamente.
 
 A ausência de checks opcionais não bloqueia. A inspeção devolve assignment com o SHA e a missão do revisor. Ela reprova checks falhos ou pendentes, head instável, retorno parcial de arquivos, pedidos de alteração e aprovação sem referência à revisão correta. A saída de inspect pr é informativa, leia blockers mesmo quando o comando sai com código zero. A ausência de blockers não avalia a lógica do código. Revise o diff completo da ponta e as permissões de merge no GitHub. Se a CLI não devolver o SHA da revisão, o resultado continuará pendente. Após qualquer novo envio, repita a avaliação.
 

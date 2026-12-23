@@ -3,7 +3,7 @@
 Na raiz do projeto, use Node 22 ou superior para examinar a proposta.
 
 ~~~powershell
-$r = "$HOME/raynan-engineering/raynan.mjs"
+$r = "$HOME/.agentdevstack-cli/agentdevstack.mjs"
 node $r bootstrap
 node $r bootstrap --apply
 ~~~
@@ -12,8 +12,8 @@ A primeira chamada exibe os arquivos propostos em `changes`. A segunda cria o co
 
 | Indício na raiz | Comando de verificação | Controle inicial |
 | --- | --- | --- |
-| package.json | `node .raynan/baseline.mjs` | node:test com node --check em .js, .cjs e .mjs |
-| pyproject.toml ou requirements.txt | `python -I .raynan/baseline.py` | unittest com compile em .py usando Python 3 |
+| package.json | `node .agentdevstack/baseline.mjs` | node:test com node --check em .js, .cjs e .mjs |
+| pyproject.toml ou requirements.txt | `python -I .agentdevstack/baseline.py` | unittest com compile em .py usando Python 3 |
 
 Os dois controles rejeitam espaços ou tabulações ao final da linha, sintaxe inválida e ausência de fontes. Percorrem subpastas, excluindo nomes ocultos, dependências e saídas comuns de compilação. Não interpretam .gitignore. Execute apenas no projeto autorizado. Ajuste filtros antes de analisar repositórios extensos ou com arquivos gerados.
 

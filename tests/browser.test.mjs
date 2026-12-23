@@ -9,9 +9,9 @@ import { browser } from "../lib/browser.mjs";
 function project(t, browser = "auto") {
   const root = fs.mkdtempSync(join(tmpdir(), "browser-fixture-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(join(root, ".raynan"));
+  fs.mkdirSync(join(root, ".agentdevstack"));
   fs.writeFileSync(
-    join(root, ".raynan/profile.json"),
+    join(root, ".agentdevstack/profile.json"),
     JSON.stringify({ browser, modules: ["browser"] }),
   );
   return root;
@@ -25,7 +25,7 @@ test("browser respects profile and rejects remote URLs and redirected state", as
     browser(root, ["https://example.org/", "expected"]),
     /127.0.0.1/,
   );
-  fs.symlinkSync(root, join(root, ".raynan/state"), "junction");
+  fs.symlinkSync(root, join(root, ".agentdevstack/state"), "junction");
   await assert.rejects(browser(root, args), /estado/);
 });
 
@@ -47,7 +47,7 @@ test("real browser waits for rendered text and rejects hidden text", async (t) =
     true,
   );
   await assert.rejects(browser(root, [url, "secret"]), /visível/);
-  const dir = join(root, ".raynan/state");
+  const dir = join(root, ".agentdevstack/state");
   const reports = fs
     .readdirSync(dir)
     .map((name) => fs.readFileSync(join(dir, name), "utf8"));

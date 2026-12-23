@@ -1,6 +1,6 @@
-# Prisma Player · piloto local
+# Aplicativo SaaS · piloto local
 
-Branch codex/raynan-pilot sobre 08000c04f928dcd2c8411c81b3605ea3d64d7d8a. Projeto existente Next.js, TypeScript, npm, Vitest, PostgreSQL. Nenhuma alteração no código do aplicativo. A versão 0.1.0 acrescentou instruções a AGENTS.md e CLAUDE.md, isolamento de estado em .gitignore e quatro arquivos sob .raynan. A segunda prévia não encontrou alterações. git check-ignore confirmou o caminho de estado.
+Projeto de referência. Projeto existente Next.js, TypeScript, npm, Vitest, PostgreSQL. Nenhuma alteração no código do aplicativo. A versão 0.1.0 acrescentou instruções a AGENTS.md e CLAUDE.md, isolamento de estado em .gitignore e quatro arquivos sob .agentdevstack. A segunda prévia não encontrou alterações. git check-ignore confirmou o caminho de estado.
 
 ## Verificações observadas
 - npm test terminou com código 0, 149 arquivos e 1.229 testes aprovados. O ambiente simulado registrou recusas de conexão local e bloqueio do script Turnstile. Isso não valida Cloudflare, autenticação real ou navegador.
