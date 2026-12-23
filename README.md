@@ -2,7 +2,7 @@
 
 **Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-Versão **0.3.1** · Node.js 22.4+ · Git · Sem dependências npm de execução
+Versão **0.4.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
 [Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
@@ -91,6 +91,31 @@ O diagrama descreve responsabilidades do assistente e operações locais. As cai
 
 ## Primeiros passos
 
+### Instalação em um comando
+
+Use PowerShell, bash ou zsh com Node.js 22.4+, Git e GitHub CLI autenticado no repositório privado. Confira [o instalador](install.cjs) antes de executar. O comando baixa e executa a versão de main com as permissões do usuário.
+
+```sh
+node -e "const run=require('child_process').execFileSync;run(process.execPath,['-'],{input:run('gh',['api','repos/raynanfelix/raynan-engineering/contents/install.cjs','-H','Accept: application/vnd.github.raw']),stdio:['pipe','inherit','inherit']})"
+```
+
+**Atualizar o pacote e registrar novas ferramentas**
+
+```sh
+node "$HOME/raynan-engineering/install.cjs" update
+```
+
+**Desinstalar as integrações**
+
+```sh
+node "$HOME/raynan-engineering/install.cjs" uninstall
+```
+
+O instalador cria ou reutiliza ~/raynan-engineering e só avança main sem divergência. Alterações locais e origem inesperada interrompem a operação. A remoção preserva o clone, perfis e projetos. A atualização de cada projeto continua separada.
+
+A detecção usa configurações locais e executáveis no PATH. O registro em ~/.agents/skills atende clientes compatíveis como Codex. Os atalhos de Claude Code e OpenCode ficam preparados mesmo antes da instalação desses clientes. Cursor, Gemini CLI e Copilot detectados recebem a skill em suas pastas padrão de usuário. Diretórios personalizados e clientes sem suporte a skills podem exigir configuração manual. Abra uma sessão nova no projeto e verifique se a skill foi carregada.
+
+### Alternativa manual
 Clone o repositório privado com uma conta autorizada. Execute os comandos no terminal do usuário que usa os assistentes. Nenhuma chave deve ser adicionada ao código.
 
 ### Windows · PowerShell

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { doctor, install, read } from "./lib/setup.mjs";
-import { register } from "./lib/register.mjs";
+import { detect, register } from "./lib/register.mjs";
 import { homedir } from "node:os";
 import { queue } from "./lib/queue.mjs";
 import { verifyScripts } from "./lib/run.mjs";
@@ -33,6 +33,7 @@ async function main([cmd, ...args]) {
     return (await import("./lib/browser.mjs")).browser(root, args);
   if (cmd === "inspect")
     return (await import("./lib/inspect.mjs")).inspect(root, args);
+  if (cmd === "clients") return { detected: detect(homedir()) };
   if (
     cmd === "register" &&
     args.length <= 2 &&

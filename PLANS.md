@@ -25,3 +25,6 @@ Versão 0.3 validada localmente com 52 testes e exercício do OpenCode 2.4.3 em 
 
 ## 0.3.1 · Revisão de PR pelo agente
 Actions desativado por escolha do dono. Remover workflow de PR do Raynan, manter CI opcional e preservar regras de outros projetos. Ajustar inspect, atalhos e guias. Sem checks externos, exigir revisão independente local e preservar pedidos de alteração e checks falhos. Provar com fixtures, suíte completa e leitura remota.
+
+## 0.4.0 — instalação
+O registro exige clone manual. Encapsular clone e atualização rápida de main, detectar clientes e reutilizar register. Proteger alterações locais e manter projetos intactos. Validar instalação limpa, repetição, atualização, remoção e conflitos em perfis temporários.

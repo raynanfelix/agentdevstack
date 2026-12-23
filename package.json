@@ -1,6 +1,6 @@
 {
   "name": "raynan-engineering",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,5 +9,8 @@
   "scripts": {
     "test": "node --test",
     "check": "node --check raynan.mjs && node --test"
+  },
+  "bin": {
+    "setup-raynan": "install.cjs"
   }
 }
