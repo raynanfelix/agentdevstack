@@ -11,7 +11,11 @@ Use o diretório raiz confirmado do projeto como cwd. O pacote local fica em ~/.
 4. Leia .agentdevstack/workflow.md e .agentdevstack/engineering.md. Configure os controles da stack dentro do escopo autorizado, usando ferramentas instaladas antes de propor dependências. Em projeto vazio descubra a intenção e escolha a stack antes de gerar aplicação. Não trate instalação como prova de testes. Em tarefas longas consulte docs/queue.md do pacote e reserve ondas reais. Antes de aprovação consulte docs/gate.md. Se faltar ambiente, explicite pendências.
 5. Entregue efeito em linguagem simples, inventário e links de arquivos alterados, riscos, resultados observados e próximos passos. Ao atualizar o setup, use o pacote local revisado, preserve personalizações e nunca faça pull, push, deploy ou agendamento automaticamente.
 
-## Operação da versão 0.3
+## Project Onboarding · perfil completo
+
+Se o setup retornar onboarding, leia docs/onboarding.md do pacote. Se houver bloqueio, informe o que já foi gravado e resolva a causa. Se houver plano, explique controles, lacunas, alternativas, riscos, custo, esforço, arquivos e limites. Aguarde aprovação explícita do plano antes de usar onboard apply ID. Não se autoaprove. Em retomada, consulte onboard report e queue list. Execute as missões aprovadas até obter evidências ou bloqueio concreto. Não instale Docker, não execute scripts que dependam dele nem use produção. Mantenha pendências visíveis quando faltar alternativa local. Conclua com onboard check e relatório antes/depois.
+
+## Operação
 
 - No diagnóstico inclua inspect health, inspect tools e bootstrap (prévia). Não abra conexões MCP só porque existem entradas no inventário.
 - Para distribuir implementação, leia docs/dispatch.md no pacote. Confirme suporte a subagentes antes de reservar. Use dispatch native N, delegue cada pacote uma vez e confira testes e diff antes de queue done. Sem delegação, informe execução sequencial. dispatch opencode e watch enviam missões a terceiros e exigem autorização específica.

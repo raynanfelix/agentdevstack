@@ -2,7 +2,7 @@
 
 **Um fluxo local de engenharia para transformar um pedido em trabalho distribuído, revisado e verificável.**
 
-Versão **0.5.1** · Node.js 22.4+ · Git · Sem dependências npm de execução
+Versão **0.6.0** · Node.js 22.4+ · Git · Sem dependências npm de execução
 
 [Primeiros passos](#primeiros-passos) · [Mapa](#mapa-da-operação) · [Exemplo](#uma-entrega-com-três-missões) · [Comandos](#referência-rápida) · [Segurança](#o-que-bloqueia-uma-entrega) · [Documentação](#documentação)
 
@@ -18,6 +18,28 @@ npx --allow-git=root github:raynanfelix/agentdevstack#main
 ```
 
 Requer Node.js 22.4+, npm e Git. Sem login no npm. [Atualizar, remover ou instalar via arquivo](#primeiros-passos).
+
+## Project Onboarding no perfil completo
+
+Ao aplicar o perfil completo na raiz de um projeto existente, o AgentDevStack gera um [plano local de modernização](docs/onboarding.md). O diagnóstico não inicia Docker, instala dependências ou executa scripts do projeto. A prévia de setup não grava arquivos.
+
+```mermaid
+flowchart TD
+  A[Aplicar perfil completo] --> B{Projeto reconhecido?}
+  B -->|Novo| C[Descoberta e escolha da stack]
+  B -->|Existente| D[Inventário local e controles ausentes]
+  D --> E[Plano com custo, esforço, risco e aceite]
+  E --> F{Usuário aprovou esta versão?}
+  F -->|Ainda não| G[Manter proposta sem aplicar melhorias]
+  F -->|Sim| H[Controles locais e fila de melhorias]
+  H --> I[Agente implementa e testa as missões]
+  I --> J[Reteste e revisão independente]
+  J --> K{Evidências atuais e sem bloqueios?}
+  K -->|Não| I
+  K -->|Sim| L[Relatório de maturidade e manutenção]
+```
+
+Em uma nova conversa, peça para configurar o projeto com o perfil completo. O agente deve mostrar o plano, pedir uma aprovação e executar as missões dentro do escopo autorizado. A CLI pode executar controles internos e organizar o trabalho. Implementações específicas do produto e a revisão dependem de agentes ou pessoas. O relatório registra pendências mesmo quando a instalação foi bem-sucedida.
 
 ## Fluxo recomendado no OpenCode
 

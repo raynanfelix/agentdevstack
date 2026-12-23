@@ -8,6 +8,12 @@ import { gate } from "./lib/gate.mjs";
 
 async function main([cmd, ...args]) {
   const root = process.cwd();
+  if (cmd === "onboard") {
+    const { onboard } = await import("./lib/onboarding.mjs");
+    const result = onboard(root, args);
+    if (args[0] === "check" && !result.ready) process.exitCode = 2;
+    return result;
+  }
   if (cmd === "monitor") {
     const status = await (
       await import("./lib/monitor.mjs")
@@ -50,7 +56,7 @@ async function main([cmd, ...args]) {
   }
   if (!["setup", "update", "remove"].includes(cmd))
     throw Error(
-      "doctor [--skills] | setup MODE [key=value ...] | update | remove [--apply] | queue | gate | dispatch | watch | monitor | inspect | browser | run | register | bootstrap",
+      "doctor [--skills] | setup MODE [key=value ...] | update | remove [--apply] | queue | gate | dispatch | watch | monitor | inspect | browser | run | register | bootstrap | onboard",
     );
   const apply = args.at(-1) === "--apply";
   if (apply) args.pop();
@@ -85,7 +91,18 @@ async function main([cmd, ...args]) {
       throw Error("Opção inválida: " + key);
     options[key] = key === "modules" ? value.split(",") : value;
   }
-  return install(root, mode, apply, options);
+  const changes = install(root, mode, apply, options);
+  if (apply && mode === "complete") {
+    const { onboard } = await import("./lib/onboarding.mjs");
+    try {
+      const onboarding = onboard(root, ["start"]);
+      if (onboarding) return { changes, onboarding };
+    } catch (error) {
+      process.exitCode = 2;
+      return { changes, setupApplied: true, onboarding: { status: "blocked", reason: error.message } };
+    }
+  }
+  return changes;
 }
 try {
   console.log(JSON.stringify(await main(process.argv.slice(2)), null, 2));
